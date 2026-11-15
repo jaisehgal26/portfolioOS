@@ -3,13 +3,14 @@
 import { Check, Download, MapPin, Sparkles } from "lucide-react";
 import { AppScroll } from "@/components/ui/AppShell";
 import { Monogram } from "@/components/os/Monogram";
+import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { downloadResume } from "@/lib/download";
 
 export function AboutApp() {
   const stats = [
     { k: "Experience", v: profile.experience },
-    { k: "Current", v: "Velotio Technologies" },
+    { k: "Current", v: experience.find((e) => e.current)?.company ?? "—" },
     { k: "Location", v: profile.location },
     { k: "Focus", v: "Full-stack product systems" },
   ];

@@ -17,7 +17,7 @@ export interface ExperienceItem {
 export const experience: ExperienceItem[] = [
   {
     id: "velotio",
-    company: "Velotio Technologies",
+    company: "Velotio Technologies (now part of R Systems)",
     role: "Software Engineer",
     location: "Remote",
     period: "May 2025 — Present",

@@ -118,9 +118,10 @@ export function UnitConverterApp() {
             type="number"
             value={value}
             onChange={(e) => setValue(e.target.value)}
+            aria-label="Amount to convert"
             className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-lg tabular-nums text-ink focus:border-line-strong focus:outline-none"
           />
-          <UnitSelect units={cat.units} value={from} onChange={setFrom} />
+          <UnitSelect label="From unit" units={cat.units} value={from} onChange={setFrom} />
         </Field>
 
         <div className="flex justify-center">
@@ -138,7 +139,7 @@ export function UnitConverterApp() {
           <div className="grid h-11 w-full items-center rounded-xl border border-line bg-surface-2 px-3.5 text-lg font-semibold tabular-nums text-ink">
             {result}
           </div>
-          <UnitSelect units={cat.units} value={to} onChange={setTo} />
+          <UnitSelect label="To unit" units={cat.units} value={to} onChange={setTo} />
         </Field>
       </div>
     </div>
@@ -155,10 +156,12 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function UnitSelect({
+  label,
   units,
   value,
   onChange,
 }: {
+  label: string;
   units: Category["units"];
   value: string;
   onChange: (v: string) => void;
@@ -167,6 +170,7 @@ function UnitSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
       className="h-11 w-36 shrink-0 rounded-xl border border-line bg-surface px-3 text-sm text-ink focus:border-line-strong focus:outline-none"
     >
       {units.map((u) => (

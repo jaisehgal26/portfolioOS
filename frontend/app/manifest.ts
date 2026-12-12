@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Jai Sehgal — Software Engineer",
+    name: "Jai Sehgal — Frontend Engineer",
     short_name: "JaiOS",
     description:
-      "Interactive OS-style portfolio of Jai Sehgal — a Software Engineer building full-stack products with Next.js, FastAPI, and PostgreSQL.",
+      "Interactive OS-style portfolio of Jai Sehgal — a Frontend Engineer building real-time and streaming interfaces with Next.js, React, and TypeScript.",
     start_url: "/",
     scope: "/",
     display: "standalone",

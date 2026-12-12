@@ -228,12 +228,12 @@ export function TopBar() {
         <button
           type="button"
           onClick={toggleCalendar}
-          aria-label="Date and calendar"
           className="ml-1 flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium text-ink transition-colors hover:bg-ink/5"
           suppressHydrationWarning
         >
           <span className="hidden sm:inline">{date}</span>
           <span className="tabular-nums">{time}</span>
+          <span className="sr-only">, open calendar</span>
         </button>
       </div>
     </div>

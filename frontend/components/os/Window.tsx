@@ -266,30 +266,37 @@ export function Window({ win, isMobile, children }: WindowProps) {
         className="flex h-11 shrink-0 cursor-grab items-center gap-3 border-b border-line/70 px-3.5 active:cursor-grabbing"
       >
         {/* Original window controls */}
-        <div className="group flex items-center gap-2" data-no-drag>
+        {/* Each button is a 24px tap target (WCAG 2.5.8) around a 14px dot. */}
+        <div className="group -mx-[5px] flex items-center" data-no-drag>
           <button
             type="button"
             onClick={() => closeWindow(win.id)}
             aria-label={`Close ${app.name}`}
-            className="grid h-3.5 w-3.5 place-items-center rounded-full bg-danger/90 text-danger transition-colors hover:text-white"
+            className="grid h-6 w-6 place-items-center"
           >
-            <X className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-danger/90 text-transparent transition-colors group-hover:text-white">
+              <X className="h-2.5 w-2.5" />
+            </span>
           </button>
           <button
             type="button"
             onClick={() => minimizeWindow(win.id)}
             aria-label={`Minimize ${app.name}`}
-            className="grid h-3.5 w-3.5 place-items-center rounded-full bg-amber/90 text-amber transition-colors hover:text-white"
+            className="grid h-6 w-6 place-items-center"
           >
-            <Minus className="h-2.5 w-2.5 opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-amber/90 text-transparent transition-colors group-hover:text-white">
+              <Minus className="h-2.5 w-2.5" />
+            </span>
           </button>
           <button
             type="button"
             onClick={() => toggleMaximize(win.id)}
             aria-label={win.maximized ? `Restore ${app.name}` : `Maximize ${app.name}`}
-            className="grid h-3.5 w-3.5 place-items-center rounded-full bg-mint/90 text-mint transition-colors hover:text-white"
+            className="grid h-6 w-6 place-items-center"
           >
-            <Maximize2 className="h-2 w-2 opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-mint/90 text-transparent transition-colors group-hover:text-white">
+              <Maximize2 className="h-2 w-2" />
+            </span>
           </button>
         </div>
 

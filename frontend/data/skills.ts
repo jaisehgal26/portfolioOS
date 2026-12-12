@@ -12,7 +12,7 @@ export interface SkillGroup {
   accent: Accent;
 }
 
-/** Full-stack skill pillars — frontend and backend weighted equally. */
+/** Skill pillars, frontend first — backend and DevOps come from my own full-stack projects. */
 export const skillGroups: SkillGroup[] = [
   {
     id: "frontend",
@@ -24,15 +24,6 @@ export const skillGroups: SkillGroup[] = [
     accent: "accent",
   },
   {
-    id: "backend",
-    title: "Backend Stack",
-    icon: "server",
-    description: "Server-side APIs, business logic and Python services.",
-    usedIn: "QuickPad and FormForge — FastAPI services deployed on Vercel alongside Next.js.",
-    skills: ["FastAPI", "Python", "REST APIs", "GraphQL", "Alembic", "Serverless functions"],
-    accent: "blue",
-  },
-  {
     id: "ui",
     title: "UI Engineering",
     icon: "palette",
@@ -40,15 +31,6 @@ export const skillGroups: SkillGroup[] = [
     usedIn: "FormForge builder, QuickPad editor, admin tools, and marketing sites.",
     skills: ["Tailwind CSS", "shadcn/ui", "MUI", "CodeMirror", "Styled Components", "@dnd-kit"],
     accent: "violet",
-  },
-  {
-    id: "data",
-    title: "Databases & State",
-    icon: "database",
-    description: "Persistent storage, caching and predictable client state.",
-    usedIn: "Postgres schemas in FormForge, Redis in QuickPad, Redux/Zustand across client work.",
-    skills: ["PostgreSQL", "Redis", "Neon", "Upstash", "Redux", "Zustand"],
-    accent: "amber",
   },
   {
     id: "realtime",
@@ -60,20 +42,11 @@ export const skillGroups: SkillGroup[] = [
     accent: "mint",
   },
   {
-    id: "security",
-    title: "Auth & Security",
-    icon: "shield",
-    description: "Sessions, access control and safe public endpoints.",
-    usedIn: "QuickPad password notes, FormForge JWT auth, RBAC on healthcare and admin tools.",
-    skills: ["JWT auth", "Argon2", "Rate limiting", "RBAC", "HttpOnly cookies", "Session unlock"],
-    accent: "blue",
-  },
-  {
     id: "ai",
     title: "AI & Analytics",
     icon: "sparkles",
     description: "AI product surfaces, actionable analytics, and MCP-powered development for fast shipping.",
-    usedIn: "Agentic chat UI, FormForge analytics, and faster full-stack shipping with Cursor MCPs and AI tooling.",
+    usedIn: "Agentic chat UI, FormForge analytics, and faster shipping with Cursor MCPs and AI tooling.",
     skills: [
       "Vercel AI SDK",
       "ChatGPT API",
@@ -86,6 +59,15 @@ export const skillGroups: SkillGroup[] = [
     accent: "violet",
   },
   {
+    id: "data",
+    title: "Databases & State",
+    icon: "database",
+    description: "Persistent storage, caching and predictable client state.",
+    usedIn: "Postgres schemas in FormForge, Redis in QuickPad, Redux/Zustand across client work.",
+    skills: ["PostgreSQL", "Redis", "Neon", "Upstash", "Redux", "Zustand"],
+    accent: "amber",
+  },
+  {
     id: "testing",
     title: "Testing & Quality",
     icon: "flask",
@@ -93,6 +75,24 @@ export const skillGroups: SkillGroup[] = [
     usedIn: "pytest API suites and Playwright smoke tests on QuickPad and FormForge.",
     skills: ["pytest", "Playwright", "Jest", "React Testing Library", "Enzyme", "API test coverage"],
     accent: "mint",
+  },
+  {
+    id: "security",
+    title: "Auth & Security",
+    icon: "shield",
+    description: "Sessions, access control and safe public endpoints.",
+    usedIn: "QuickPad password notes, FormForge JWT auth, RBAC on healthcare and admin tools.",
+    skills: ["JWT auth", "Argon2", "Rate limiting", "RBAC", "HttpOnly cookies", "Session unlock"],
+    accent: "blue",
+  },
+  {
+    id: "backend",
+    title: "Backend Stack",
+    icon: "server",
+    description: "Server-side APIs, business logic and Python services.",
+    usedIn: "QuickPad and FormForge — FastAPI services deployed on Vercel alongside Next.js.",
+    skills: ["FastAPI", "Python", "REST APIs", "GraphQL", "Alembic", "Serverless functions"],
+    accent: "blue",
   },
   {
     id: "devops",

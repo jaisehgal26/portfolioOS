@@ -102,7 +102,8 @@ const jsonLd = {
         "Server-Sent Events",
         "Real-time UI",
         "AI product interfaces",
-        "Full-stack architecture",
+        "Core Web Vitals",
+        "Web accessibility (WCAG)",
         "PostgreSQL",
         "FastAPI",
       ],
@@ -129,7 +130,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeScript = `(function(){try{var p=JSON.parse(localStorage.getItem('jaios-prefs')||'{}');var dark=p.theme==='dark';if(dark)document.documentElement.classList.add('dark');var A={terracotta:['226 106 78','240 132 102'],blue:['79 110 247','126 150 250'],violet:['138 122 240','162 148 246'],mint:['47 175 137','80 198 162']};var a=A[p.accent]||A.terracotta;document.documentElement.style.setProperty('--accent',dark?a[1]:a[0]);if(p.reducedMotionPref)document.documentElement.classList.add('rm-off');}catch(e){}})();`;
+const themeScript = `(function(){try{var p=JSON.parse(localStorage.getItem('jaios-prefs')||'{}');var dark=p.theme==='dark';if(dark)document.documentElement.classList.add('dark');var A={terracotta:['226 106 78','240 132 102','160 75 55'],blue:['79 110 247','126 150 250','65 90 203'],violet:['138 122 240','162 148 246','101 89 175'],mint:['47 175 137','80 198 162','30 112 88']};var a=A[p.accent]||A.terracotta;var s=document.documentElement.style;s.setProperty('--accent',dark?a[1]:a[0]);s.setProperty('--accent-ink',dark?a[1]:a[2]);if(p.reducedMotionPref)document.documentElement.classList.add('rm-off');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -141,7 +142,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <SerwistRegister>{children}</SerwistRegister>
-        <Analytics />
+        {/* The insights script only exists on Vercel; elsewhere it 404s in the console. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

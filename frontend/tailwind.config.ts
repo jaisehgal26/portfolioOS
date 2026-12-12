@@ -35,6 +35,15 @@ const config: Config = {
         amber: "rgb(var(--amber) / <alpha-value>)",
         danger: "rgb(var(--danger) / <alpha-value>)",
       },
+      // text-* uses the darker ink shades so coloured text passes WCAG AA.
+      textColor: {
+        accent: "rgb(var(--accent-ink) / <alpha-value>)",
+        blue: "rgb(var(--blue-ink) / <alpha-value>)",
+        violet: "rgb(var(--violet-ink) / <alpha-value>)",
+        mint: "rgb(var(--mint-ink) / <alpha-value>)",
+        amber: "rgb(var(--amber-ink) / <alpha-value>)",
+        danger: "rgb(var(--danger-ink) / <alpha-value>)",
+      },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "Georgia", "serif"],

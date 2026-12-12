@@ -16,14 +16,16 @@ export interface AccentPreset {
   label: string;
   /** RGB channel triplets applied to --accent. */
   light: string;
+  /** Darker light-theme shade for accent text (4.5:1 on paper). */
+  lightInk: string;
   dark: string;
 }
 
 export const ACCENTS: AccentPreset[] = [
-  { id: "terracotta", label: "Terracotta", light: "226 106 78", dark: "240 132 102" },
-  { id: "blue", label: "Blue", light: "79 110 247", dark: "126 150 250" },
-  { id: "violet", label: "Violet", light: "138 122 240", dark: "162 148 246" },
-  { id: "mint", label: "Mint", light: "47 175 137", dark: "80 198 162" },
+  { id: "terracotta", label: "Terracotta", light: "226 106 78", lightInk: "160 75 55", dark: "240 132 102" },
+  { id: "blue", label: "Blue", light: "79 110 247", lightInk: "65 90 203", dark: "126 150 250" },
+  { id: "violet", label: "Violet", light: "138 122 240", lightInk: "101 89 175", dark: "162 148 246" },
+  { id: "mint", label: "Mint", light: "47 175 137", lightInk: "30 112 88", dark: "80 198 162" },
 ];
 
 export const getWallpaperClass = (id: string) =>

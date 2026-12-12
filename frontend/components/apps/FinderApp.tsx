@@ -29,6 +29,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const ROOT = "Finder";
+/** Finder sections the recruiter tour spotlights (see data/tour-steps.ts). */
+const TOUR_SECTIONS = ["experience", "work", "contact"];
 
 const ICONS: Record<string, LucideIcon> = {
   about: User,
@@ -83,7 +85,7 @@ export function FinderApp() {
               <button
                 key={s.id}
                 type="button"
-                data-tour={s.id === "work" ? "finder-work" : s.id === "contact" ? "finder-contact" : undefined}
+                data-tour={TOUR_SECTIONS.includes(s.id) ? `finder-${s.id}` : undefined}
                 onClick={() => setFinderSection(s.id)}
                 className={cn(
                   "flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",

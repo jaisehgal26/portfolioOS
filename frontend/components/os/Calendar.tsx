@@ -81,7 +81,7 @@ export function Calendar() {
                     className={cn(
                       "grid h-8 place-items-center rounded-full text-sm tabular-nums",
                       day === null ? "" : "text-ink",
-                      isToday && "bg-accent font-semibold text-white",
+                      isToday && "bg-accent/15 font-semibold text-accent",
                     )}
                   >
                     {day ?? ""}

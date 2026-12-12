@@ -34,7 +34,7 @@ export const initialNotifications: OSNotification[] = [
   {
     id: "work",
     title: "Use cases",
-    body: "Full-stack problems shipped for employers and clients — open Finder → Use cases.",
+    body: "Frontend problems shipped for employers and clients — open Finder → Use cases.",
     icon: "folderKanban",
     time: "Just now",
   },

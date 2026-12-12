@@ -54,7 +54,9 @@ export function JaiOS() {
 
   useEffect(() => {
     const preset = getAccentPreset(accent);
-    document.documentElement.style.setProperty("--accent", theme === "dark" ? preset.dark : preset.light);
+    const root = document.documentElement.style;
+    root.setProperty("--accent", theme === "dark" ? preset.dark : preset.light);
+    root.setProperty("--accent-ink", theme === "dark" ? preset.dark : preset.lightInk);
   }, [accent, theme]);
 
   useEffect(() => {

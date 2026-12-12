@@ -52,7 +52,9 @@ export function LoginScreen() {
           aria-label={`Sign in as ${profile.name}`}
           className="group flex flex-col items-center gap-3 rounded-3xl p-2 outline-none"
         >
-          <Monogram size="xl" className="transition-transform group-hover:scale-105 group-focus-visible:scale-105" />
+          <span aria-hidden>
+            <Monogram size="xl" className="transition-transform group-hover:scale-105 group-focus-visible:scale-105" />
+          </span>
           <span className="font-display text-display-sm font-semibold text-ink">{profile.name}</span>
          
         </button>

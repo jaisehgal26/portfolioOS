@@ -10,7 +10,7 @@ export function SkillsApp() {
       <div className="mb-5">
         <h1 className="type-title">Skills</h1>
         <p className="mt-1 text-sm text-muted">
-          Full-stack craft — frontend, backend, data, and delivery, grouped by how I actually use them.
+          Frontend first — UI, real-time and AI interfaces from my day job, plus the backend and delivery skills I use on my own full-stack projects.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

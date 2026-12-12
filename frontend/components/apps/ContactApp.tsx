@@ -22,10 +22,10 @@ export function ContactApp() {
   return (
     <AppScroll>
       <h1 className="type-title sm:text-3xl">
-        Let&apos;s build full-stack products.
+        Let&apos;s build fast, real-time interfaces.
       </h1>
       <p className="mt-2 max-w-xl leading-relaxed text-muted">
-        Have a SaaS app, API, dashboard, real-time system, or end-to-end product slice to ship? Let&apos;s connect.
+        Have a web app, dashboard, real-time feature, or AI chat interface to ship? Let&apos;s connect.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">

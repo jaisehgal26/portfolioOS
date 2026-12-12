@@ -108,9 +108,9 @@ export function ReactionButton({ targetType, targetId, className }: ReactionButt
           className,
         )}
         aria-pressed={reacted}
-        aria-label={reacted ? `You liked this (${count})` : `Like this (${count})`}
       >
-        <ThumbsUp className={cn("h-4 w-4", reacted && "fill-current")} strokeWidth={2} />
+        <ThumbsUp className={cn("h-4 w-4", reacted && "fill-current")} strokeWidth={2} aria-hidden />
+        <span className="sr-only">{reacted ? "You liked this" : "Like this"}</span>
         <span className="tabular-nums">{loading ? "—" : count}</span>
       </button>
 

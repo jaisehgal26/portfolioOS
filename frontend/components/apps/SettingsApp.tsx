@@ -141,7 +141,7 @@ export function SettingsApp() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="mb-3 type-section">{label}</h3>
+      <h2 className="mb-3 type-section">{label}</h2>
       {children}
     </div>
   );

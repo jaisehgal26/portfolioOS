@@ -9,7 +9,7 @@ import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { ACCENT } from "@/lib/accent";
 import { cn } from "@/lib/utils";
 
-const VERSION: Record<string, string> = { velotio: "v4.5", gigmo: "v3.0", wipro: "v1.0" };
+const VERSION: Record<string, string> = { rsystems: "v4.5", gigmo: "v3.0", wipro: "v1.0" };
 
 export function ExperienceApp() {
   const [activeId, setActiveId] = useState(experience[0].id);
@@ -31,7 +31,7 @@ export function ExperienceApp() {
                   isActive ? "bg-ink/[0.06]" : "hover:bg-ink/[0.04]",
                 )}
               >
-                <span className={cn("rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white", a.dot)}>
+                <span className={cn("rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold", a.chip)}>
                   {VERSION[e.id] ?? ""}
                 </span>
                 <span className="min-w-0">
@@ -67,7 +67,7 @@ export function ExperienceDetail({ roleId }: { roleId: string }) {
           transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="flex items-center gap-2">
-            <span className={cn("rounded-md px-2 py-0.5 font-mono text-xs font-semibold text-white", accent.dot)}>
+            <span className={cn("rounded-md px-2 py-0.5 font-mono text-xs font-semibold", accent.chip)}>
               {VERSION[role.id]}
             </span>
             {role.current && (

@@ -78,6 +78,7 @@ const DISMISS_KEY = "jaios-install-dismissed";
 
 function InstallPrompt() {
   const tryUnlock = useOSStore((s) => s.tryUnlock);
+  const isLoggedIn = useOSStore((s) => s.isLoggedIn);
   const [event, setEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [iosHint, setIosHint] = useState(false);
   const [dismissed, setDismissed] = useState(true);
@@ -122,7 +123,9 @@ function InstallPrompt() {
     dismiss();
   }
 
-  if (dismissed || (!event && !iosHint)) return null;
+  // Wait for the desktop: over the boot/lock screen the banner is noise, and
+  // it would become the page's late LCP element on mobile.
+  if (!isLoggedIn || dismissed || (!event && !iosHint)) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-32 z-[115] flex justify-center px-4 sm:bottom-36">

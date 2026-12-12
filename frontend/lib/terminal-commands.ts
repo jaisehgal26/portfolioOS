@@ -6,7 +6,7 @@ import { CHANGELOG } from "@/data/changelog";
 
 import { listFolderEntries, resolveFilePath } from "@/data/files";
 
-import { profile, links, experienceYM } from "@/data/profile";
+import { profile, links, experienceLabel } from "@/data/profile";
 
 import { projects } from "@/data/projects";
 
@@ -134,7 +134,7 @@ function printHelp(): TerminalLine[] {
 
 function printNeofetch(): TerminalLine[] {
 
-  const exp = experienceYM();
+  const exp = experienceLabel();
 
   return [
 
@@ -148,7 +148,7 @@ function printNeofetch(): TerminalLine[] {
 
     out("                  Host: portfolioOS"),
 
-    out(`                  Experience: ${exp} years`),
+    out(`                  Experience: ${exp}`),
 
     out("                  Stack: React · Next.js · TypeScript"),
 
@@ -198,7 +198,7 @@ function printSysinfo(ctx: TerminalContext): TerminalLine[] {
 
     pad("Network:", info.online ? "online" : "offline"),
 
-    sys(`Experience: ${experienceYM()} years · ${profile.role}`),
+    sys(`Experience: ${experienceLabel()} · ${profile.role}`),
 
   ];
 

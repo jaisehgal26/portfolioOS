@@ -19,7 +19,7 @@ import { AppScroll } from "@/components/ui/AppShell";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import { useOSStore } from "@/store/os-store";
 import { getApp } from "@/data/apps";
-import { experienceYM } from "@/data/profile";
+import { experienceLabel } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -52,10 +52,10 @@ const memoryTotal = memory.reduce((sum, g) => sum + g.count, 0);
 const memoryTiers = [1, 0.84, 0.7, 0.58, 0.48, 0.38, 0.3, 0.22];
 
 const specs: { icon: LucideIcon; label: string; value: string; sub: string }[] = [
-  { icon: Cpu, label: "Chip", value: "Sehgal Full-Stack Engine", sub: `${experienceYM()} yrs · UI + API + data` },
-  { icon: MemoryStick, label: "Memory", value: "React · Next.js · FastAPI", sub: "Typed end-to-end" },
+  { icon: Cpu, label: "Chip", value: "Sehgal Frontend Engine", sub: `${experienceLabel()} · UI + real-time + AI` },
+  { icon: MemoryStick, label: "Memory", value: "React · Next.js · TypeScript", sub: "Typed, reusable components" },
   { icon: Sparkles, label: "Neural engine", value: "Agentic + AI-assisted cores", sub: "SSE · tool-calls · MCP" },
-  { icon: MonitorSmartphone, label: "Display", value: "Product surfaces · APIs", sub: "Responsive · accessible" },
+  { icon: MonitorSmartphone, label: "Display", value: "Product surfaces · UIs", sub: "Responsive · accessible" },
   { icon: HardDrive, label: "Storage", value: "8 use cases · 3 projects", sub: "Deep-dive narratives" },
   { icon: Wifi, label: "Connectivity", value: "REST · GraphQL · WS · SSE", sub: "Resilient, reconnecting" },
 ];

@@ -55,7 +55,13 @@ export function ResumeApp() {
       </div>
 
       <div className="min-h-0 flex-1 bg-surface-2">
-        <object key={active} data={`${doc.url}#view=FitH`} type="application/pdf" className="h-full w-full">
+        <object
+          key={active}
+          data={`${doc.url}#view=FitH`}
+          type="application/pdf"
+          aria-label={`${doc.label} PDF`}
+          className="h-full w-full"
+        >
           <div className="grid h-full place-items-center p-8 text-center">
             <div>
               <p className="text-sm text-muted">Your browser can&apos;t preview PDFs inline.</p>

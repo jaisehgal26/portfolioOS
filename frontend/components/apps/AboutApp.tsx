@@ -12,7 +12,7 @@ export function AboutApp() {
     { k: "Experience", v: profile.experience },
     { k: "Current", v: experience.find((e) => e.current)?.company ?? "—" },
     { k: "Location", v: profile.location },
-    { k: "Focus", v: "Full-stack product systems" },
+    { k: "Focus", v: "Real-time & streaming UIs" },
   ];
 
   return (
@@ -40,6 +40,17 @@ export function AboutApp() {
           </div>
         ))}
       </dl>
+
+      {/* Impact */}
+      <h2 className="mt-7 type-section">Impact</h2>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {profile.impact.map((m) => (
+          <li key={m.label} className="rounded-2xl border border-line bg-surface p-3.5 shadow-soft">
+            <p className="font-display text-xl font-semibold text-accent">{m.value}</p>
+            <p className="mt-1 text-xs leading-snug text-muted">{m.label}</p>
+          </li>
+        ))}
+      </ul>
 
       {/* Intro */}
       <p className="mt-6 type-body">{profile.aboutIntro}</p>

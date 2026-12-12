@@ -38,7 +38,7 @@ export function SkillGroupCard({ group }: { group: SkillGroup }) {
         <span className={cn("grid h-11 w-11 place-items-center rounded-2xl", accent.tile)}>
           <Icon className="h-5 w-5" aria-hidden />
         </span>
-        <h3 className="font-display text-display-sm font-semibold text-ink">{group.title}</h3>
+        <h2 className="font-display text-display-sm font-semibold text-ink">{group.title}</h2>
       </div>
 
       <p className="mt-4 text-sm leading-prose text-muted">{group.description}</p>

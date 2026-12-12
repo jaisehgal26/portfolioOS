@@ -1,57 +1,78 @@
 /** First day on the job — experience is measured from here. */
-export const EXPERIENCE_START = new Date(2021, 9, 1); // 1 Oct 2021 (month is 0-indexed)
+export const EXPERIENCE_START = new Date(2021, 8, 1); // 1 Sep 2021, Wipro start (month is 0-indexed)
+
+function plural(n: number, unit: string): string {
+  return `${n} ${unit}${n === 1 ? "" : "s"}`;
+}
 
 /**
- * Experience as "years.months" (e.g. "4.8"), counted from EXPERIENCE_START.
+ * Experience in words (e.g. "5 years and 3 months"), counted from EXPERIENCE_START.
+ * Same wording as the resume — "5.3 years" read as a decimal and looked like a mismatch.
  * Recomputed on every call so it stays current without manual edits.
  */
-export function experienceYM(now: Date = new Date()): string {
+export function experienceLabel(now: Date = new Date()): string {
   let months =
     (now.getFullYear() - EXPERIENCE_START.getFullYear()) * 12 +
     (now.getMonth() - EXPERIENCE_START.getMonth());
   if (now.getDate() < EXPERIENCE_START.getDate()) months -= 1;
   if (months < 0) months = 0;
-  return `${Math.floor(months / 12)}.${months % 12}`;
+  const years = plural(Math.floor(months / 12), "year");
+  const rest = months % 12;
+  return rest === 0 ? years : `${years} and ${plural(rest, "month")}`;
 }
 
-const EXP = experienceYM();
+const EXP = experienceLabel();
 
 export const profile = {
   name: "Jai Sehgal",
-  role: "Software Engineer",
+  role: "Frontend Engineer",
   location: "India",
-  experience: `${EXP} years`,
+  experience: EXP,
 
-  supporting: `I'm a Software Engineer with ${EXP} years of experience building full-stack products — Next.js and React on the surface, FastAPI and Postgres underneath, with real-time systems, auth, and AI-driven workflows shipped end to end.`,
+  supporting: `I'm a Frontend Engineer with ${EXP} of experience building production web apps in Next.js, React and TypeScript — specialising in real-time interfaces (SSE, WebSockets) and streaming LLM chat UIs.`,
 
   aboutIntro:
-    "I'm a software engineer who ships complete product slices — not just screens. I work across UI, APIs, databases and deployment: real-time dashboards, payment flows, collaborative tools, form builders, healthcare ops, and agentic AI surfaces. I care about the seams where frontend state, server truth and auth have to agree.",
+    "I'm a frontend engineer who builds real-time and streaming interfaces — streaming AI responses, live payment status and collaborative editing, where the UI has to stay fast and correct while the data keeps changing. I write typed, reusable components, pay attention to Core Web Vitals and accessibility, and like owning a feature from design handoff to release.",
 
   highlights: [
-    `${EXP} years building production software end to end`,
-    "Full-stack delivery — Next.js, FastAPI, PostgreSQL, Redis",
-    "Real-time systems — SSE, WebSockets, Yjs, pub/sub",
-    "Auth & RBAC — JWT sessions, role-scoped APIs, public endpoints",
-    "AI product surfaces — streaming agents, in-context suggestions",
-    "Shipped on Vercel, Neon, Railway, Render",
+    `${EXP} shipping production web apps in Next.js, React & TypeScript`,
+    "Streaming LLM chat UIs — live tool calls, first token under 400 ms",
+    "Real-time interfaces — SSE & WebSockets, 10K+ transactions/day",
+    "Next.js careers platform — Lighthouse 95+, LCP 1.8 s, +30% organic traffic",
+    "Reusable component systems — shared across chatbot, voice-bot & enterprise apps",
+    "Performance & accessibility — Core Web Vitals, code splitting, WCAG",
+  ],
+
+  /** Headline numbers from the resume — keep them identical to the PDF. */
+  impact: [
+    { value: "< 400 ms", label: "first token in a streaming AI chat UI" },
+    { value: "10K+", label: "transactions/day on a real-time payments UI" },
+    { value: "95+", label: "Lighthouse on a Next.js careers platform" },
+    { value: "+30%", label: "organic traffic from SSR on 200+ SEO pages" },
   ],
 
   coreStack: [
     "Next.js",
     "React",
     "TypeScript",
-    "FastAPI",
-    "PostgreSQL",
-    "Redis",
+    "JavaScript (ES6+)",
+    "Redux Toolkit",
+    "TanStack Query",
+    "Zustand",
     "Tailwind CSS",
+    "Material UI",
+    "Vercel AI SDK",
+    "SSE",
     "WebSockets",
+    "Jest",
+    "Playwright",
   ],
 
   quote:
-    "Software is a promise across every layer — the button, the API, the row in the database. My job is to engineer those layers so they still tell the same story when the network flakes, the model stalls, or three roles open the same screen.",
-  quoteLabel: "On engineering systems that hold up",
+    "The interface is where every promise a product makes becomes visible. My job is to keep it fast, accessible and honest — even when the stream stalls, the network flakes, or the data changes under the user's cursor.",
+  quoteLabel: "On building interfaces that hold up",
 
-  summary: `Software Engineer with ${EXP} years of experience across Next.js, React, TypeScript, FastAPI, PostgreSQL, and Redis. Builds real-time products with WebSockets and SSE, auth and RBAC, AI-assisted workflows, and production deployments on modern cloud platforms.`,
+  summary: `Frontend Engineer with ${EXP} of experience building production web apps in Next.js, React and TypeScript. Specialises in real-time interfaces (SSE, WebSockets) and streaming LLM chat UIs, with a focus on performance, accessibility and reusable component systems.`,
 
   education: {
     school: "Amity University",
@@ -78,36 +99,37 @@ export const links = {
 
 export const site = {
   name: "Jai Sehgal",
-  title: "Jai Sehgal — Software Engineer",
+  title: "Jai Sehgal — Frontend Engineer",
   description:
-    "Software Engineer building full-stack products — Next.js, FastAPI, PostgreSQL, real-time systems, auth, and AI workflows.",
-  tagline: "Software engineering, packaged as an operating system.",
+    "Frontend Engineer building real-time and streaming interfaces in Next.js, React and TypeScript — SSE, WebSockets and streaming LLM chat UIs.",
+  tagline: "Frontend engineering, packaged as an operating system.",
   url: "https://jaisehgal.com",
 } as const;
 
 /** Single source of truth for search / social snippets (layout, JSON-LD, OG image). */
 export const seo = {
-  title: `${site.name} — Software Engineer`,
-  titleWithPortfolio: `${site.name} — Software Engineer Portfolio`,
-  description: `Jai Sehgal is a Software Engineer with ${EXP} years of experience building full-stack products — Next.js, FastAPI, PostgreSQL, real-time systems, auth, and AI workflows. Explore use cases and projects in an interactive OS-style portfolio (JaiOS).`,
-  ogSubtitle: "Full-stack software engineer — Next.js, FastAPI, PostgreSQL, real-time systems, and AI workflows.",
+  title: `${site.name} — Frontend Engineer`,
+  titleWithPortfolio: `${site.name} — Frontend Engineer Portfolio`,
+  description: `Jai Sehgal is a Frontend Engineer with ${EXP} of experience building production web apps in Next.js, React and TypeScript — real-time interfaces, streaming LLM chat UIs, performance and accessibility. Explore use cases and projects in an interactive OS-style portfolio (JaiOS).`,
+  ogSubtitle: "Frontend Engineer — Next.js, React, TypeScript, real-time interfaces, and streaming AI UIs.",
   keywords: [
     "Jai Sehgal",
     "Jai Sehgal portfolio",
-    "Software Engineer",
-    "Full-stack developer",
-    "Full-stack engineer",
+    "Frontend Engineer",
+    "Frontend developer",
+    "React developer",
+    "Next.js developer",
     "Next.js",
-    "FastAPI",
-    "PostgreSQL",
+    "React",
     "TypeScript",
-    "Python",
-    "real-time systems",
+    "Tailwind CSS",
+    "real-time UI",
     "WebSockets",
     "SSE",
-    "JWT auth",
-    "RBAC",
-    "AI workflows",
+    "streaming LLM UI",
+    "Vercel AI SDK",
+    "Core Web Vitals",
+    "accessibility",
     "JaiOS",
     "portfolio",
     "India",

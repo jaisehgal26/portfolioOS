@@ -32,8 +32,9 @@ export function BootScreen() {
   return (
     <div className="wallpaper-aurora fixed inset-0 z-[200] flex flex-col items-center justify-center">
       <motion.div
-        initial={reduced ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
+        // Scale only: fading in from opacity 0 would hold back LCP until JS hydrates.
+        initial={reduced ? false : { scale: 0.96 }}
+        animate={{ scale: 1 }}
         transition={{ duration: reduced ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="flex flex-col items-center"
       >

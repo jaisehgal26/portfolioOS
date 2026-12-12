@@ -264,7 +264,6 @@ function PianoKeyButton({
     <button
       type="button"
       onClick={onPress}
-      aria-label={`${pianoKey.label} (${pianoKey.bind})`}
       className={cn(
         "group relative w-full touch-manipulation transition-transform duration-75 ease-out",
         black ? "h-[9.5rem] sm:h-[11rem]" : "h-[12.5rem] sm:h-[14.5rem]",
@@ -295,6 +294,8 @@ function PianoKeyButton({
               ),
         )}
       >
+        {/* Note name for screen readers; black keys show only the key binding. */}
+        {black && <span className="sr-only">{pianoKey.label}</span>}
         {!black && (
           <span className="relative z-10 mb-1 font-display text-[10px] font-medium tracking-tight text-[#9a9288] sm:text-[11px]">
             {pianoKey.label}

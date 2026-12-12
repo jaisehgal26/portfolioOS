@@ -40,8 +40,8 @@ export interface Project {
  *
  * HOW TO EDIT:
  * - title: name the use case ("Real-time payment settlement"), not the repo
- * - role[]: mix UI + API + DB + auth bullets in one list — alternate layers
- * - stack[]: interleave: ["Next.js", "PostgreSQL", "SSE", "Redis", "TypeScript"]
+ * - role[]: frontend work you owned; describe APIs as things you consumed
+ * - stack[]: frontend tools you used on the job (resume is the source of truth)
  * - Reorder array to put strongest / most relevant use cases first
  */
 export const projects: Project[] = [
@@ -94,8 +94,8 @@ export const projects: Project[] = [
     summary:
       "Money in flight — users, finance and support all need the same live truth about a transaction.",
     contribution:
-      "Payment timelines, Redux reconciliation, and webhook-aware status modelling across UI and Postgres.",
-    stack: ["React", "Redux", "TypeScript", "SSE", "PostgreSQL", "REST APIs"],
+      "Payment timelines, Redux reconciliation, and live SSE status that stays in sync with server truth.",
+    stack: ["React", "Redux", "TypeScript", "SSE", "REST APIs"],
     challenge: "Latency users cannot avoid — uncertainty they should never feel.",
     accent: "accent",
     preview: "payments",
@@ -107,11 +107,11 @@ export const projects: Project[] = [
       role: [
         "Designed per-transaction timelines and distinct success, failure and retry treatments.",
         "Built a normalized client store reconciled against SSE feeds and REST snapshots.",
-        "Aligned idempotent payment intents and webhook transitions with shared status enums.",
+        "Mapped the payments API status enums to UI states and guarded against double-submit.",
         "Mapped API error payloads to actionable next steps — retry, receipt, or contact support.",
       ],
       challenges: [
-        "Reconciling streams with Postgres rows when event order diverges.",
+        "Reconciling SSE streams with REST snapshots when event order diverges.",
         "Preventing double-submit without blocking legitimate retries.",
         "Showing progress without promising settlement before webhook confirmation.",
       ],
@@ -137,7 +137,7 @@ export const projects: Project[] = [
       "Same product, different operators — doctors, admins, finance — each with different data and actions.",
     contribution:
       "RBAC across routes, components and APIs — permissions enforced on the server, reflected honestly in the UI.",
-    stack: ["React", "TypeScript", "JWT", "PostgreSQL", "REST APIs", "Redux"],
+    stack: ["React", "TypeScript", "RBAC", "REST APIs", "Redux"],
     challenge: "Hide unauthorized actions without hiding the fact that roles differ.",
     accent: "blue",
     preview: "healthcare",
@@ -147,7 +147,7 @@ export const projects: Project[] = [
       problem:
         "Leaking an action a nurse cannot perform on the server is a safety issue. Leaking financial actions across roles is a compliance issue. Client-only guards are never enough.",
       role: [
-        "Modelled role → permission maps shared between frontend route guards and API middleware.",
+        "Built a permission-aware component layer — route guards and component gates driven by role → permission maps.",
         "Built view switchers that change data scope and controls together, not cosmetic tabs.",
         "Handled forbidden states with clear messaging instead of broken screens.",
         "Audited mutating endpoints to ensure UI affordances match server enforcement.",
@@ -179,7 +179,7 @@ export const projects: Project[] = [
       "Chat that must feel instant on good networks and honest on bad ones — reconnects included.",
     contribution:
       "WebSocket clients, optimistic sends, presence channels and offline queues reconciled with persisted messages.",
-    stack: ["React", "WebSockets", "Redis", "TypeScript", "REST APIs", "Redux"],
+    stack: ["React", "WebSockets", "TypeScript", "REST APIs", "Redux"],
     challenge: "Feel fast without lying about delivery when sockets flap.",
     accent: "blue",
     preview: "chat",
@@ -191,12 +191,12 @@ export const projects: Project[] = [
       role: [
         "Implemented multiplexed sockets with heartbeat and exponential backoff reconnect.",
         "Designed optimistic append reconciled by server-issued message ids.",
-        "Built presence and typing on a side channel backed by Redis.",
+        "Rendered presence and typing indicators from a separate socket channel.",
         "Flushed offline queues on reconnect without duplicate threads in the UI.",
       ],
       challenges: [
         "Ordering and deduping after reconnect without visible jumps.",
-        "Matching delivery state to Redis presence when connections flap.",
+        "Matching delivery state to presence updates when connections flap.",
         "Keeping input enabled during reconnect with clear status affordances.",
       ],
       uiStates: ["Typing", "Online", "Delivered", "Reconnecting", "Offline queue"],
@@ -221,7 +221,7 @@ export const projects: Project[] = [
       "Vitals, alerts and long forms under time pressure — where misread UI has real consequences.",
     contribution:
       "Live vitals boards, threshold alerts, PAC workflows and discharge summaries tied to clinical APIs.",
-    stack: ["React", "WebSockets", "PostgreSQL", "TypeScript", "RBAC", "REST APIs"],
+    stack: ["React", "WebSockets", "TypeScript", "RBAC", "REST APIs"],
     challenge: "Dense, live data that must stay calm and unambiguous.",
     accent: "mint",
     preview: "healthcare",
@@ -234,7 +234,7 @@ export const projects: Project[] = [
         "Piped WebSocket vitals into charts with explicit, configurable thresholds.",
         "Built PAC forms with inline validation aligned to server field rules.",
         "Scoped dashboards per role using API-driven data filters, not hidden DOM.",
-        "Shipped discharge summaries from authoritative Postgres patient history.",
+        "Built discharge-summary views rendered from the authoritative patient-history API.",
       ],
       challenges: [
         "Alert design that cannot be missed or ignored on noisy feeds.",
@@ -262,8 +262,8 @@ export const projects: Project[] = [
     summary:
       "Thousands of rows, batch actions, stock thresholds — operators need speed without dangerous mistakes.",
     contribution:
-      "High-density tables, batch mutations, auth sessions and Postgres-backed alerts for low-stock workflows.",
-    stack: ["React", "Redux", "PostgreSQL", "Firebase Auth", "JWT", "Tailwind CSS"],
+      "High-density tables, batch mutations, role-guarded routes and low-stock alerts for operators.",
+    stack: ["React", "Redux", "TypeScript", "Firebase Auth", "Tailwind CSS"],
     challenge: "Bulk speed with server-enforced safety rails.",
     accent: "amber",
     preview: "inventory",
@@ -274,9 +274,9 @@ export const projects: Project[] = [
         "Operators lose hours in spreadsheets-in-disguise. A batch update that half-fails without clarity creates inventory drift.",
       role: [
         "Built sortable, selectable tables with filter state that survives navigation.",
-        "Wired Firebase Auth into JWT sessions with HttpOnly cookies and role guards.",
+        "Integrated Firebase Auth sign-in with client route guards and role-aware UI.",
         "Integrated REST bulk endpoints with optimistic UI bounded by per-row acks.",
-        "Surfaced Postgres-derived low-stock alerts without blocking core flows.",
+        "Surfaced low-stock alerts without blocking core flows.",
       ],
       challenges: [
         "Partial batch failure — surfacing which rows succeeded and which did not.",
@@ -287,7 +287,7 @@ export const projects: Project[] = [
       architecture: [
         "Redux + derived selectors for stock thresholds.",
         "Bulk API with row-level error payloads.",
-        "JWT middleware mirrored in client route guards.",
+        "Client route guards mirroring server authorization rules.",
       ],
       screens: ["Inventory grid", "Batch action bar", "Alert cards"],
       improved: [
@@ -347,7 +347,7 @@ export const projects: Project[] = [
       "Suggestions and prompts embedded where users already work — not a separate chat window bolted on.",
     contribution:
       "In-context LLM suggestions with guardrails, loading states and fallbacks when models are slow or wrong.",
-    stack: ["React", "TypeScript", "ChatGPT API", "REST APIs", "Redis", "SSE"],
+    stack: ["React", "TypeScript", "ChatGPT API", "REST APIs", "SSE"],
     challenge: "Helpful suggestions without blocking the core task or hallucinating actions.",
     accent: "mint",
     preview: "ai-chat",
@@ -358,7 +358,7 @@ export const projects: Project[] = [
         "Bolt-on chat distracts. Slow or wrong suggestions erode trust faster than no AI at all. Products need assistive patterns that fail open.",
       role: [
         "Embedded suggestion panels with explicit accept/dismiss and undo paths.",
-        "Cached and debounced prompt calls via Redis to protect rate limits and cost.",
+        "Debounced and cached suggestion requests on the client to protect rate limits and cost.",
         "Designed loading, empty and low-confidence states so users keep working.",
         "Worked with backend on prompt templates and output validation before render.",
       ],

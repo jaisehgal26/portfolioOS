@@ -18,8 +18,8 @@
   --line-strong: 217 207 193;
 
   --ink: 31 27 24; /* warm near-black */
-  --muted: 105 98 90;
-  --faint: 152 143 133;
+  --muted: 88 82 75;
+  --faint: 114 107 100;
 
   --accent: 226 106 78; /* terracotta — OS accent (themeable via Settings) */
   --blue: 79 110 247;
@@ -27,6 +27,15 @@
   --mint: 47 175 137;
   --amber: 234 158 74;
   --danger: 224 88 78;
+
+  /* Text shades of the colours above. The fills are too light for 4.5:1
+     text contrast on paper, so text-* utilities use these instead. */
+  --accent-ink: 160 75 55;
+  --blue-ink: 65 90 203;
+  --violet-ink: 101 89 175;
+  --mint-ink: 30 112 88;
+  --amber-ink: 136 92 43;
+  --danger-ink: 170 67 59;
 
   --shadow-color: 40 30 20;
   --radius: 1.25rem;
@@ -44,7 +53,7 @@
 
   --ink: 243 238 231;
   --muted: 179 170 159;
-  --faint: 128 120 110;
+  --faint: 158 152 145;
 
   --accent: 240 132 102;
   --blue: 126 150 250;
@@ -52,6 +61,14 @@
   --mint: 80 198 162;
   --amber: 244 178 102;
   --danger: 240 116 108;
+
+  /* On espresso the fills already read well as text. */
+  --accent-ink: 240 132 102;
+  --blue-ink: 126 150 250;
+  --violet-ink: 162 148 246;
+  --mint-ink: 80 198 162;
+  --amber-ink: 244 178 102;
+  --danger-ink: 240 116 108;
 
   --shadow-color: 0 0 0;
 }

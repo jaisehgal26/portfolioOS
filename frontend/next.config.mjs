@@ -17,6 +17,9 @@ const withSerwist = withSerwistInit({
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Render metadata in <head> for every user agent. Streamed metadata lands in
+  // <body>, which Lighthouse and some crawlers ignore.
+  htmlLimitedBots: /.*/,
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },

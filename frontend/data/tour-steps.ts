@@ -40,9 +40,17 @@ export const TOUR_STEPS: TourStep[] = [
     action: { type: "none" },
   },
   {
+    id: "finder-experience",
+    title: "Experience",
+    body: "Frontend roles at R Systems, Gigmo and Wipro — streaming AI chat UIs, real-time payments, and the numbers behind each.",
+    target: "finder-experience",
+    placement: "right",
+    action: { type: "open-finder", section: "experience" },
+  },
+  {
     id: "finder-work",
     title: "Use cases",
-    body: "The Use cases section covers full-stack problems — payments, real-time, RBAC, AI surfaces, and what shipped.",
+    body: "The Use cases section covers frontend problems — payments, real-time, RBAC, AI surfaces, and what shipped.",
     target: "finder-work",
     placement: "right",
     action: { type: "open-finder", section: "work" },

@@ -83,7 +83,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Built analytics dashboards with funnel drop-off, per-question stats, completion trends (Recharts), and CSV export — backed by pytest API tests.",
     ],
     challenges: [
-      "Keeping builder schema, autosave, and normalized form_fields rows in sync without losing edits or collaborative state.",
+      "Keeping builder schema, autosave, and normalized form_fields rows in sync without losing edits.",
       "Evaluating conditional logic and multi-step branching correctly on the public form renderer.",
       "Running a split Next.js + Python serverless monorepo on Vercel with Neon Postgres pooling and a Redis rate-limit fallback chain.",
     ],

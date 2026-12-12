@@ -12,7 +12,7 @@ export interface SkillGroup {
   accent: Accent;
 }
 
-/** Skill pillars, frontend first — backend and DevOps come from my own full-stack projects. */
+/** Skill pillars, frontend first — backend and hosting come from my own full-stack projects. */
 export const skillGroups: SkillGroup[] = [
   {
     id: "frontend",
@@ -28,8 +28,8 @@ export const skillGroups: SkillGroup[] = [
     title: "UI Engineering",
     icon: "palette",
     description: "Design systems, editors and interaction-heavy interfaces.",
-    usedIn: "FormForge builder, QuickPad editor, admin tools, and marketing sites.",
-    skills: ["Tailwind CSS", "shadcn/ui", "MUI", "CodeMirror", "Styled Components", "@dnd-kit"],
+    usedIn: "Storybook component libraries at work, the FormForge builder, QuickPad editor, and admin tools.",
+    skills: ["Tailwind CSS", "shadcn/ui", "MUI", "Storybook", "CodeMirror", "Styled Components", "@dnd-kit"],
     accent: "violet",
   },
   {
@@ -72,8 +72,8 @@ export const skillGroups: SkillGroup[] = [
     title: "Testing & Quality",
     icon: "flask",
     description: "Automated confidence across the stack before production.",
-    usedIn: "pytest API suites and Playwright smoke tests on QuickPad and FormForge.",
-    skills: ["pytest", "Playwright", "Jest", "React Testing Library", "Enzyme", "API test coverage"],
+    usedIn: "Jest, React Testing Library and Enzyme at work; Vitest, pytest and Playwright on QuickPad and FormForge.",
+    skills: ["Jest", "React Testing Library", "Enzyme", "Vitest", "Playwright", "pytest"],
     accent: "mint",
   },
   {
@@ -98,9 +98,9 @@ export const skillGroups: SkillGroup[] = [
     id: "devops",
     title: "Cloud & DevOps",
     icon: "rocket",
-    description: "Shipping, hosting and the full delivery pipeline.",
-    usedIn: "Every project — Vercel, Render, and Railway deployments, Neon Postgres, Upstash Redis, and CI/CD.",
-    skills: ["Git", "GitHub", "Vercel", "Render", "Railway", "Upstash", "Neon", "CI/CD"],
+    description: "Builds, CI, monitoring and hosting — the full delivery pipeline.",
+    usedIn: "GitHub Actions CI, Webpack builds and Sentry monitoring at work; Vercel, Render and Railway deploys on my projects.",
+    skills: ["Git", "GitHub Actions", "Webpack", "Sentry", "Vercel", "Render", "Railway"],
     accent: "accent",
   },
 ];

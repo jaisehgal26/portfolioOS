@@ -3,16 +3,21 @@
 import { Sparkles } from "lucide-react";
 import { useOSStore } from "@/store/os-store";
 import { APPS } from "@/data/apps";
-import { useIsMobile } from "@/hooks/use-media-query";
+import { MASCOT_MEDIA_QUERY } from "@/data/mascot";
+import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { AppIcon } from "./AppIcon";
 import { DesktopWidgets, ClockWidget, QuoteWidget } from "./DesktopWidgets";
+import { Mascot } from "./Mascot";
 
 const desktopApps = APPS.filter((a) => a.onDesktop);
 
 export function Desktop() {
   const openApp = useOSStore((s) => s.openApp);
   const openContextMenu = useOSStore((s) => s.openContextMenu);
+  const mascotVisible = useOSStore((s) => s.mascotVisible);
   const isMobile = useIsMobile();
+  const hasRoomForMascot = useMediaQuery(MASCOT_MEDIA_QUERY);
+  const hasMascot = hasRoomForMascot && mascotVisible;
 
   if (isMobile) {
     return (
@@ -71,8 +76,10 @@ export function Desktop() {
 
       {/* Widgets */}
       <div className="absolute right-5 top-16 hidden lg:block">
-        <DesktopWidgets />
+        <DesktopWidgets hasMascot={hasMascot} />
       </div>
+
+      {hasMascot && <Mascot />}
 
       {/* Camouflaged secret folder — barely visible until you go looking. */}
       <button

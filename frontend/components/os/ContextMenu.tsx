@@ -1,8 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { FolderKanban, FileText, Mail, Image, MoonStar, Info } from "lucide-react";
+import { Bot, FolderKanban, FileText, Mail, Image, MoonStar, Info } from "lucide-react";
 import { useOSStore } from "@/store/os-store";
+import { MASCOT_MEDIA_QUERY } from "@/data/mascot";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { useDismissOnOutside } from "@/hooks/use-dismiss-on-outside";
 
@@ -12,6 +14,9 @@ export function ContextMenu() {
   const openApp = useOSStore((s) => s.openApp);
   const openFinderAt = useOSStore((s) => s.openFinderAt);
   const toggleTheme = useOSStore((s) => s.toggleTheme);
+  const mascotVisible = useOSStore((s) => s.mascotVisible);
+  const toggleMascot = useOSStore((s) => s.toggleMascot);
+  const canShowMascot = useMediaQuery(MASCOT_MEDIA_QUERY);
   const reduced = usePrefersReducedMotion();
   const menuRef = useDismissOnOutside<HTMLDivElement>(ctx.open, close);
 
@@ -22,6 +27,9 @@ export function ContextMenu() {
     { sep: true as const },
     { label: "Change Wallpaper", icon: Image, onClick: () => openApp("settings") },
     { label: "Toggle Dark Mode", icon: MoonStar, onClick: toggleTheme },
+    ...(canShowMascot
+      ? [{ label: mascotVisible ? "Hide mascot" : "Show mascot", icon: Bot, onClick: toggleMascot }]
+      : []),
     { sep: true as const },
     { label: "About", icon: Info, onClick: () => openFinderAt("about") },
   ];

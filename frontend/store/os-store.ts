@@ -59,6 +59,7 @@ interface Persisted {
   dnd: boolean;
   /** Clock format: true = 12-hour (AM/PM), false = 24-hour. */
   hour12: boolean;
+  mascotVisible: boolean;
 }
 
 interface OSState extends Persisted {
@@ -140,6 +141,7 @@ interface OSState extends Persisted {
   setSoundEnabled: (on: boolean) => void;
   setBrightness: (v: number) => void;
   toggleDnd: () => void;
+  toggleMascot: () => void;
   setHelpOpen: (open: boolean) => void;
   openContextMenu: (x: number, y: number) => void;
   closeContextMenu: () => void;
@@ -178,6 +180,7 @@ function persist(state: OSState) {
       brightness: state.brightness,
       dnd: state.dnd,
       hour12: state.hour12,
+      mascotVisible: state.mascotVisible,
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -243,6 +246,7 @@ export const useOSStore = create<OSState>((set, get) => ({
   brightness: 1,
   dnd: false,
   hour12: true,
+  mascotVisible: true,
 
   windows: [],
   focusedId: null,
@@ -475,6 +479,10 @@ export const useOSStore = create<OSState>((set, get) => ({
     set((s) => ({ dnd: !s.dnd }));
     persist(get());
   },
+  toggleMascot: () => {
+    set((s) => ({ mascotVisible: !s.mascotVisible }));
+    persist(get());
+  },
   setHelpOpen: (open) => set({ helpOpen: open }),
   openContextMenu: (x, y) => set({ contextMenu: { open: true, x, y } }),
   closeContextMenu: () => set((s) => ({ contextMenu: { ...s.contextMenu, open: false } })),
@@ -587,6 +595,7 @@ export const useOSStore = create<OSState>((set, get) => ({
         patch.brightness = typeof p.brightness === "number" ? Math.min(1, Math.max(0.4, p.brightness)) : 1;
         patch.dnd = Boolean(p.dnd);
         patch.hour12 = p.hour12 !== false;
+        patch.mascotVisible = p.mascotVisible !== false;
       }
     } catch {
       /* ignore malformed prefs */

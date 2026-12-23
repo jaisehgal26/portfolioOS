@@ -7,11 +7,12 @@ import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { useCurrentTime } from "@/hooks/use-current-time";
 import { getHealthStatusWithFallback, type HealthServiceStatus } from "@/lib/api";
 import { links } from "@/data/profile";
+import { CONTRIBUTION_DAYS, GITHUB_USER, type ContributionDay } from "@/lib/github-contributions";
+import { ContributionCalendar } from "./ContributionCalendar";
 import { WatchDial } from "./WatchDial";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 60_000;
-const GITHUB_USER = "jaisehgal26";
 
 function Widget({ className, children, delay = 0 }: { className?: string; children: React.ReactNode; delay?: number }) {
   const reduced = usePrefersReducedMotion();
@@ -34,7 +35,6 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 interface GitHubProfile {
   public_repos: number;
   followers: number;
-  avatar_url: string;
 }
 
 export function ClockWidget({ delay = 0 }: { delay?: number }) {
@@ -59,12 +59,33 @@ export function ClockWidget({ delay = 0 }: { delay?: number }) {
 
 export function GitHubWidget({ delay = 0 }: { delay?: number }) {
   const [profile, setProfile] = useState<GitHubProfile | null>(null);
+  const [days, setDays] = useState<ContributionDay[] | null>(null);
+  const total = days?.reduce((sum, day) => sum + day.count, 0);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}`, { cache: "no-store" });
+        const res = await fetch("/api/github-contributions");
+        if (!res.ok) return;
+        const data = (await res.json()) as ContributionDay[];
+        if (!cancelled) setDays(data);
+      } catch {
+        /* offline */
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Asked once per visit: GitHub allows only 60 anonymous requests an hour.
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}`);
         if (!res.ok) return;
         const data = (await res.json()) as GitHubProfile;
         if (!cancelled) setProfile(data);
@@ -73,31 +94,25 @@ export function GitHubWidget({ delay = 0 }: { delay?: number }) {
       }
     }
     load();
-    const id = setInterval(load, POLL_MS);
     return () => {
       cancelled = true;
-      clearInterval(id);
     };
   }, []);
 
   return (
     <Widget delay={delay}>
       <div className="flex items-center gap-3">
-        {profile ? (
-          <img src={profile.avatar_url} alt="" className="h-10 w-10 rounded-full ring-1 ring-line" />
-        ) : (
-          <div className="h-10 w-10 animate-pulse rounded-full bg-ink/10" />
-        )}
+        <img
+          src={`https://github.com/${GITHUB_USER}.png?size=80`}
+          alt=""
+          className="h-10 w-10 rounded-full bg-ink/10 ring-1 ring-line"
+        />
         <div className="min-w-0 flex-1">
           <Eyebrow>GitHub</Eyebrow>
           <p className="truncate text-sm font-semibold text-ink">@{GITHUB_USER}</p>
-          {profile ? (
-            <p className="text-xs text-muted">
-              {profile.public_repos} repos · {profile.followers} followers
-            </p>
-          ) : (
-            <p className="text-xs text-faint">Loading…</p>
-          )}
+          <p className="truncate text-xs text-muted">
+            {profile ? `${profile.public_repos} repos · ${profile.followers} followers` : links.githubLabel}
+          </p>
         </div>
         <Github className="h-4 w-4 shrink-0 text-muted" />
       </div>
@@ -105,10 +120,13 @@ export function GitHubWidget({ delay = 0 }: { delay?: number }) {
         href={links.github}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 block text-center text-xs font-medium text-accent hover:underline"
+        className="mb-1.5 mt-3 block text-xs font-medium text-accent hover:underline"
       >
-        View profile
+        {days
+          ? `${total} ${total === 1 ? "contribution" : "contributions"} in the last ${CONTRIBUTION_DAYS} days`
+          : "View profile"}
       </a>
+      {days && <ContributionCalendar days={days} />}
     </Widget>
   );
 }
@@ -141,7 +159,9 @@ export function UptimeWidget({ delay = 0 }: { delay?: number }) {
       }
     }
     load();
-    const id = setInterval(load, POLL_MS);
+    const id = setInterval(() => {
+      if (!document.hidden) load();
+    }, POLL_MS);
     return () => {
       cancelled = true;
       clearInterval(id);
@@ -235,13 +255,18 @@ export function QuoteWidget({ delay = 0 }: { delay?: number }) {
   );
 }
 
-export function DesktopWidgets() {
+/** `hasMascot`: the mascot stands below the column, so cards that would sit behind it make way. */
+export function DesktopWidgets({ hasMascot }: { hasMascot: boolean }) {
   return (
     <div className="flex w-64 flex-col gap-3">
       <ClockWidget delay={0.04} />
       <GitHubWidget delay={0.07} />
-      <UptimeWidget delay={0.1} />
-      <QuoteWidget delay={0.13} />
+      <div className={cn(hasMascot && "[@media(max-height:816px)]:hidden")}>
+        <UptimeWidget delay={0.1} />
+      </div>
+      <div className={cn(hasMascot && "[@media(max-height:1046px)]:hidden")}>
+        <QuoteWidget delay={0.13} />
+      </div>
     </div>
   );
 }

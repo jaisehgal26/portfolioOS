@@ -1,32 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useOSStore } from "@/store/os-store";
 import { getAccentPreset, getWallpaperClass } from "@/data/system";
 import { useGlobalShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useKonamiCode } from "@/hooks/use-konami-code";
 import { BootScreen } from "./BootScreen";
-import { CrashScreen } from "./CrashScreen";
 import { LoginScreen } from "./LoginScreen";
-import { TopBar } from "./TopBar";
-import { Desktop } from "./Desktop";
-import { WindowManager } from "./WindowManager";
-import { Dock } from "./Dock";
-import { Spotlight } from "./Spotlight";
-import { ContextMenu } from "./ContextMenu";
-import { NotificationCenter } from "./NotificationCenter";
-import { ControlCenter } from "./ControlCenter";
-import { Calendar } from "./Calendar";
-import { MissionControl } from "./MissionControl";
-import { Screensaver } from "./Screensaver";
-import { AppSwitcher } from "./AppSwitcher";
-import { ShortcutsPanel } from "./ShortcutsPanel";
-import { GuidedTour } from "./GuidedTour";
-import { TourBanner } from "./TourBanner";
-import { AmbienceSync } from "./AmbienceSync";
-import { ToastViewport } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
+
+const CrashScreen = lazy(() => import("./CrashScreen").then((m) => ({ default: m.CrashScreen })));
 
 export function JaiOS() {
   const hasBooted = useOSStore((s) => s.hasBooted);
@@ -40,12 +24,15 @@ export function JaiOS() {
   const reducedPref = useOSStore((s) => s.reducedMotionPref);
   const addNotification = useOSStore((s) => s.addNotification);
   const liveFired = useRef(false);
+  const [DesktopShell, setDesktopShell] = useState<ComponentType | null>(null);
 
   useGlobalShortcuts();
   useKonamiCode();
 
   useEffect(() => {
     hydrate();
+    // Fetched while the visitor boots and logs in, so the desktop opens without a wait.
+    void import("./DesktopShell").then((m) => setDesktopShell(() => m.default));
   }, [hydrate]);
 
   useEffect(() => {
@@ -88,7 +75,11 @@ export function JaiOS() {
         />
       )}
 
-      {crashed && <CrashScreen />}
+      {crashed && (
+        <Suspense>
+          <CrashScreen />
+        </Suspense>
+      )}
 
       <AnimatePresence mode="wait">
         {!hasBooted ? (
@@ -103,26 +94,7 @@ export function JaiOS() {
             transition={{ duration: 0.4 }}
             className="absolute inset-0"
           >
-            <Desktop />
-            {/* Window layer sits below dock/top-bar; empty areas pass clicks through */}
-            <div className="pointer-events-none absolute inset-0 z-20 [isolation:isolate]">
-              <WindowManager />
-            </div>
-            <TopBar />
-            <Dock />
-            <Spotlight />
-            <ContextMenu />
-            <NotificationCenter />
-            <ControlCenter />
-            <Calendar />
-            <MissionControl />
-            <AppSwitcher />
-            <Screensaver />
-            <ShortcutsPanel />
-            <GuidedTour />
-            <TourBanner />
-            <AmbienceSync />
-            <ToastViewport />
+            {DesktopShell && <DesktopShell />}
           </motion.div>
         )}
       </AnimatePresence>

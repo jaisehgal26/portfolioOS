@@ -110,7 +110,7 @@ export const site = {
 export const seo = {
   title: `${site.name} — Frontend Engineer`,
   titleWithPortfolio: `${site.name} — Frontend Engineer Portfolio`,
-  description: `Jai Sehgal is a Frontend Engineer with ${EXP} of experience building production web apps in Next.js, React and TypeScript — real-time interfaces, streaming LLM chat UIs, performance and accessibility. Explore use cases and projects in an interactive OS-style portfolio (JaiOS).`,
+  description: `Frontend Engineer with ${EXP} of experience in Next.js, React and TypeScript. See Jai Sehgal's real-time apps, streaming AI chat UIs and case studies.`,
   ogSubtitle: "Frontend Engineer — Next.js, React, TypeScript, real-time interfaces, and streaming AI UIs.",
   keywords: [
     "Jai Sehgal",

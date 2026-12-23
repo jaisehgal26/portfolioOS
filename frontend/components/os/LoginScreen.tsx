@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Fingerprint } from "lucide-react";
 import { useOSStore } from "@/store/os-store";
@@ -95,6 +96,13 @@ export function LoginScreen() {
         >
           Or take the recruiter tour →
         </button>
+        <Link
+          href="/about"
+          prefetch={false}
+          className="mt-3 text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline"
+        >
+          Read as a normal page
+        </Link>
       </motion.div>
     </div>
   );

@@ -16,6 +16,7 @@ const sizes = [
   { name: "icon-512.png", size: 512 },
   { name: "icon-maskable-192.png", size: 192, padding: 0.15 },
   { name: "apple-touch-icon.png", size: 180 },
+  { name: "../../app/apple-icon.png", size: 180 },
 ];
 
 for (const { name, size, padding = 0 } of sizes) {

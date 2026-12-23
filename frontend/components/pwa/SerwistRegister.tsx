@@ -54,8 +54,8 @@ function SerwistUpdates() {
   if (!waiting) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[115] flex justify-center px-4 sm:bottom-24">
-      <div className="glass-strong flex items-center gap-3 rounded-full border border-line px-4 py-2 shadow-card">
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[115] flex justify-center px-4 sm:bottom-24">
+      <div className="glass-strong pointer-events-auto flex items-center gap-3 rounded-full border border-line px-4 py-2 shadow-card">
         <span className="text-sm text-ink">A new version of JaiOS is ready.</span>
         <button
           type="button"
@@ -128,8 +128,9 @@ function InstallPrompt() {
   if (!isLoggedIn || dismissed || (!event && !iosHint)) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-32 z-[115] flex justify-center px-4 sm:bottom-36">
-      <div className="glass-strong flex max-w-md items-start gap-3 rounded-2xl border border-line p-4 shadow-card">
+    // From lg it moves left, or it would cover the mascot's speech bubble.
+    <div className="pointer-events-none fixed inset-x-0 bottom-32 z-[115] flex justify-center px-4 sm:bottom-36 lg:bottom-44 lg:justify-start">
+      <div className="glass-strong pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl border border-line p-4 shadow-card">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">Install JaiOS</p>
           <p className="mt-1 text-xs text-muted">

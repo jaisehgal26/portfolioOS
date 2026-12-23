@@ -25,22 +25,19 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "56px",
-              height: "56px",
-              borderRadius: "16px",
-              background: "linear-gradient(135deg, #F2854E, #DC4E2A)",
-              color: "#FFF7F0",
-              fontSize: "30px",
-              fontWeight: 700,
-            }}
-          >
-            J
-          </div>
+          <svg width="68" height="68" viewBox="4 4 40 40" fill="none">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#1F1B18" />
+            <path d="M4 17v-1A12 12 0 0 1 16 4h16a12 12 0 0 1 12 12v1Z" fill="#F0612F" />
+            <circle cx="14" cy="11" r="2.2" fill="#fff" />
+            <circle cx="21" cy="11" r="2.2" fill="#fff" />
+            <path
+              d="m14 24 6 6-6 6M25 36h9"
+              stroke="#FAF7F2"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <div style={{ display: "flex", fontSize: "22px", color: "#69625A", letterSpacing: "0.04em", fontFamily: "sans-serif" }}>
             {`${profile.role} · ${profile.location}`}
           </div>

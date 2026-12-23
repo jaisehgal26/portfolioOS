@@ -1,3 +1,4 @@
+import { DANCE, GREET, IDEA, SCHEMING, type Act } from "@/lib/mascot-acts";
 import type { AppId } from "./apps";
 
 export type TourAction =
@@ -13,15 +14,18 @@ export interface TourStep {
   target?: string;
   placement: "center" | "top" | "bottom" | "left" | "right";
   action?: TourAction;
+  /** What the mascot does; by default it points at the target. */
+  act?: Act;
 }
 
 export const TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
     title: "Welcome to JaiOS",
-    body: "This is my portfolio packaged as an operating system — explore use cases, projects, résumé, and contact like you would on a real desktop.",
+    body: "This is Jai's portfolio packaged as an operating system — explore use cases, projects, résumé, and contact like you would on a real desktop.",
     placement: "center",
     action: { type: "none" },
+    act: GREET,
   },
   {
     id: "dock-finder",
@@ -62,6 +66,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: "case-studies",
     placement: "top",
     action: { type: "open-app", appId: "case-studies" },
+    act: IDEA,
   },
   {
     id: "finder-contact",
@@ -78,12 +83,14 @@ export const TOUR_STEPS: TourStep[] = [
     target: "secret-sparkle",
     placement: "top",
     action: { type: "none" },
+    act: SCHEMING,
   },
   {
     id: "done",
-    title: "Want to hire me?",
-    body: "Thanks for touring JaiOS. Reach out anytime — I'd love to hear about your team and what you're building.",
+    title: "Want to hire Jai?",
+    body: "Thanks for touring JaiOS. Reach out anytime — Jai would love to hear about your team and what you're building.",
     placement: "center",
     action: { type: "none" },
+    act: DANCE,
   },
 ];

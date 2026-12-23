@@ -1,75 +1,41 @@
 import type { ComponentType } from "react";
 import type { AppId } from "@/data/apps";
-import { AboutApp } from "@/components/apps/AboutApp";
-import { ResumeApp } from "@/components/apps/ResumeApp";
-import { ProjectsApp } from "@/components/apps/ProjectsApp";
-import { CaseStudiesApp } from "@/components/apps/CaseStudiesApp";
-import { SkillsApp } from "@/components/apps/SkillsApp";
-import { ExperienceApp } from "@/components/apps/ExperienceApp";
-import { ContactApp } from "@/components/apps/ContactApp";
-import { FinderApp } from "@/components/apps/FinderApp";
-import { BrowserApp } from "@/components/apps/BrowserApp";
-import { NotesApp } from "@/components/apps/NotesApp";
-import { SettingsApp } from "@/components/apps/SettingsApp";
-import { SystemMonitorApp } from "@/components/apps/SystemMonitorApp";
-import { ChangelogApp } from "@/components/apps/ChangelogApp";
-import { KnowledgeApp } from "@/components/apps/KnowledgeApp";
-import { MusicApp } from "@/components/apps/MusicApp";
-import { TextViewerApp } from "@/components/apps/TextViewerApp";
-import { TerminalApp } from "@/components/apps/TerminalApp";
-import { SnakeApp } from "@/components/apps/SnakeApp";
-import { PianoApp } from "@/components/apps/PianoApp";
-import { SecretApp } from "@/components/apps/SecretApp";
-import { LaunchpadApp } from "@/components/apps/LaunchpadApp";
-import { CalculatorApp } from "@/components/apps/CalculatorApp";
-import { TodoApp } from "@/components/apps/TodoApp";
-import { NotepadApp } from "@/components/apps/NotepadApp";
-import { ClockApp } from "@/components/apps/ClockApp";
-import { UnitConverterApp } from "@/components/apps/UnitConverterApp";
-import { SpeedTestApp } from "@/components/apps/SpeedTestApp";
-import { GuestbookApp } from "@/components/apps/GuestbookApp";
-import { DevToolsApp } from "@/components/apps/DevToolsApp";
-import { QrApp } from "@/components/apps/QrApp";
-import { OgPreviewApp } from "@/components/apps/OgPreviewApp";
-import { FilesApp } from "@/components/apps/FilesApp";
-import { TypingTestApp } from "@/components/apps/TypingTestApp";
-import { Game2048App } from "@/components/apps/Game2048App";
-import { TrophyApp } from "@/components/apps/TrophyApp";
 
-export const APP_COMPONENTS: Record<AppId, ComponentType> = {
-  about: AboutApp,
-  resume: ResumeApp,
-  projects: ProjectsApp,
-  "case-studies": CaseStudiesApp,
-  skills: SkillsApp,
-  experience: ExperienceApp,
-  contact: ContactApp,
-  finder: FinderApp,
-  browser: BrowserApp,
-  notes: NotesApp,
-  settings: SettingsApp,
-  "system-monitor": SystemMonitorApp,
-  changelog: ChangelogApp,
-  knowledge: KnowledgeApp,
-  music: MusicApp,
-  "text-viewer": TextViewerApp,
-  terminal: TerminalApp,
-  snake: SnakeApp,
-  piano: PianoApp,
-  secret: SecretApp,
-  launchpad: LaunchpadApp,
-  calculator: CalculatorApp,
-  todo: TodoApp,
-  notepad: NotepadApp,
-  clock: ClockApp,
-  "unit-converter": UnitConverterApp,
-  "speed-test": SpeedTestApp,
-  guestbook: GuestbookApp,
-  "dev-tools": DevToolsApp,
-  "qr-code": QrApp,
-  "og-preview": OgPreviewApp,
-  files: FilesApp,
-  "typing-test": TypingTestApp,
-  "game-2048": Game2048App,
-  trophies: TrophyApp,
+/** Each app is downloaded the first time it is opened, which keeps the first page load small. */
+export const APP_LOADERS: Record<AppId, () => Promise<ComponentType>> = {
+  about: () => import("@/components/apps/AboutApp").then((m) => m.AboutApp),
+  resume: () => import("@/components/apps/ResumeApp").then((m) => m.ResumeApp),
+  projects: () => import("@/components/apps/ProjectsApp").then((m) => m.ProjectsApp),
+  "case-studies": () => import("@/components/apps/CaseStudiesApp").then((m) => m.CaseStudiesApp),
+  skills: () => import("@/components/apps/SkillsApp").then((m) => m.SkillsApp),
+  experience: () => import("@/components/apps/ExperienceApp").then((m) => m.ExperienceApp),
+  contact: () => import("@/components/apps/ContactApp").then((m) => m.ContactApp),
+  finder: () => import("@/components/apps/FinderApp").then((m) => m.FinderApp),
+  browser: () => import("@/components/apps/BrowserApp").then((m) => m.BrowserApp),
+  notes: () => import("@/components/apps/NotesApp").then((m) => m.NotesApp),
+  settings: () => import("@/components/apps/SettingsApp").then((m) => m.SettingsApp),
+  "system-monitor": () => import("@/components/apps/SystemMonitorApp").then((m) => m.SystemMonitorApp),
+  changelog: () => import("@/components/apps/ChangelogApp").then((m) => m.ChangelogApp),
+  knowledge: () => import("@/components/apps/KnowledgeApp").then((m) => m.KnowledgeApp),
+  music: () => import("@/components/apps/MusicApp").then((m) => m.MusicApp),
+  "text-viewer": () => import("@/components/apps/TextViewerApp").then((m) => m.TextViewerApp),
+  terminal: () => import("@/components/apps/TerminalApp").then((m) => m.TerminalApp),
+  snake: () => import("@/components/apps/SnakeApp").then((m) => m.SnakeApp),
+  piano: () => import("@/components/apps/PianoApp").then((m) => m.PianoApp),
+  secret: () => import("@/components/apps/SecretApp").then((m) => m.SecretApp),
+  launchpad: () => import("@/components/apps/LaunchpadApp").then((m) => m.LaunchpadApp),
+  calculator: () => import("@/components/apps/CalculatorApp").then((m) => m.CalculatorApp),
+  todo: () => import("@/components/apps/TodoApp").then((m) => m.TodoApp),
+  notepad: () => import("@/components/apps/NotepadApp").then((m) => m.NotepadApp),
+  clock: () => import("@/components/apps/ClockApp").then((m) => m.ClockApp),
+  "unit-converter": () => import("@/components/apps/UnitConverterApp").then((m) => m.UnitConverterApp),
+  "speed-test": () => import("@/components/apps/SpeedTestApp").then((m) => m.SpeedTestApp),
+  guestbook: () => import("@/components/apps/GuestbookApp").then((m) => m.GuestbookApp),
+  "dev-tools": () => import("@/components/apps/DevToolsApp").then((m) => m.DevToolsApp),
+  "qr-code": () => import("@/components/apps/QrApp").then((m) => m.QrApp),
+  "og-preview": () => import("@/components/apps/OgPreviewApp").then((m) => m.OgPreviewApp),
+  files: () => import("@/components/apps/FilesApp").then((m) => m.FilesApp),
+  "typing-test": () => import("@/components/apps/TypingTestApp").then((m) => m.TypingTestApp),
+  "game-2048": () => import("@/components/apps/Game2048App").then((m) => m.Game2048App),
+  trophies: () => import("@/components/apps/TrophyApp").then((m) => m.TrophyApp),
 };

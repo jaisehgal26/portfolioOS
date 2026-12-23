@@ -1,16 +1,15 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
   <style>
-    svg { color: #1a1714; }
-    @media (prefers-color-scheme: dark) { svg { color: #f3efe8; } }
+    .tile { fill: #1f1b18; }
+    .prompt { stroke: #faf7f2; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f3efe8; }
+      .prompt { stroke: #1f1b18; }
+    }
   </style>
-  <mask id="jai-os" maskUnits="userSpaceOnUse" x="4" y="4" width="40" height="40">
-    <rect x="4" y="4" width="40" height="40" rx="12" fill="#fff"/>
-    <!-- aperture: outer diamond opening -->
-    <rect x="12" y="12" width="24" height="24" rx="6" transform="rotate(45 24 24)" fill="#000"/>
-    <!-- solid core diamond -->
-    <rect x="18" y="18" width="12" height="12" rx="3.5" transform="rotate(45 24 24)" fill="#fff"/>
-    <!-- pinhole in the core -->
-    <circle cx="24" cy="24" r="2.6" fill="#000"/>
-  </mask>
-  <rect x="4" y="4" width="40" height="40" rx="12" fill="currentColor" mask="url(#jai-os)"/>
+  <rect class="tile" x="4" y="4" width="40" height="40" rx="12"/>
+  <path d="M4 17v-1A12 12 0 0 1 16 4h16a12 12 0 0 1 12 12v1Z" fill="#f0612f"/>
+  <circle cx="14" cy="11" r="2.2" fill="#fff"/>
+  <circle cx="21" cy="11" r="2.2" fill="#fff"/>
+  <path class="prompt" d="m14 24 6 6-6 6M25 36h9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

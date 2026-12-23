@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useOSStore } from "@/store/os-store";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
@@ -20,7 +21,7 @@ export function BootScreen() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const per = reduced ? 280 : 620;
+    const per = reduced ? 280 : 320;
     const timers = STEPS.map((_, i) => setTimeout(() => setStep(i), i * per));
     const done = setTimeout(boot, STEPS.length * per + 350);
     return () => {
@@ -67,6 +68,9 @@ export function BootScreen() {
           ))}
         </div>
       </motion.div>
+      <Link href="/about" prefetch={false} className="absolute bottom-8 text-xs font-medium text-muted hover:text-ink">
+        {site.title} · Read as a normal page
+      </Link>
     </div>
   );
 }

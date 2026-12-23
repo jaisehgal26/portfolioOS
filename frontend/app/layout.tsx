@@ -17,13 +17,14 @@ const display = Fraunces({
   variable: "--font-display",
   display: "swap",
   weight: "variable",
-  axes: ["SOFT", "WONK"],
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
+  // Only used inside apps such as the terminal.
+  preload: false,
   weight: ["400", "500"],
 });
 
@@ -43,7 +44,6 @@ export const metadata: Metadata = {
   creator: site.name,
   publisher: site.name,
   category: "technology",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: site.url,

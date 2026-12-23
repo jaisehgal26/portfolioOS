@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { MASCOT_MEDIA_QUERY } from "@/data/mascot";
 import { TOUR_STEPS } from "@/data/tour-steps";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { markTourDone } from "@/lib/tour";
 import { useOSStore } from "@/store/os-store";
 import { cn } from "@/lib/utils";
+import { TourGuide } from "./TourGuide";
 
 interface Rect {
   top: number;
@@ -21,6 +24,7 @@ const PAD = 8;
 const TOOLTIP_GAP = 16;
 const VIEWPORT_PAD = 16;
 const ESTIMATED_CARD_H = 280;
+const GUIDE_WIDTH = 192;
 
 function tooltipStyle(
   rect: Rect | null,
@@ -32,8 +36,6 @@ function tooltipStyle(
     width: maxW,
     maxWidth: maxW,
     zIndex: 2,
-    maxHeight: `calc(100vh - ${VIEWPORT_PAD * 2}px)`,
-    overflowY: "auto",
   };
 
   if (!rect || placement === "center") {
@@ -129,6 +131,14 @@ function tooltipStyle(
   };
 }
 
+/** The guide stands right of the card unless that would push it off screen. */
+function guideSide(card: React.CSSProperties): "left" | "right" {
+  // Centred cards use a percentage and always have room.
+  if (typeof card.left !== "number" || typeof card.width !== "number") return "right";
+  const cardRight = card.left + (card.transform ? card.width / 2 : card.width);
+  return cardRight + GUIDE_WIDTH <= window.innerWidth ? "right" : "left";
+}
+
 function getTargetRect(target?: string): Rect | null {
   if (!target || typeof document === "undefined") return null;
   const el = document.querySelector(`[data-tour="${target}"]`);
@@ -150,6 +160,8 @@ export function GuidedTour() {
   const endTour = useOSStore((s) => s.endTour);
   const openApp = useOSStore((s) => s.openApp);
   const openFinderAt = useOSStore((s) => s.openFinderAt);
+  const mascotVisible = useOSStore((s) => s.mascotVisible);
+  const hasRoomForGuide = useMediaQuery(MASCOT_MEDIA_QUERY);
   const reduced = usePrefersReducedMotion();
 
   const step = TOUR_STEPS[tourStep];
@@ -216,6 +228,7 @@ export function GuidedTour() {
 
   if (!tourOpen || !step || !mounted) return null;
 
+  const cardStyle = tooltipStyle(rect, step.placement);
   const showSpotlight = Boolean(rect && step.placement !== "center");
 
   const tour = (
@@ -247,15 +260,13 @@ export function GuidedTour() {
       <div className="fixed inset-0 z-[1]" aria-hidden />
 
       {/* Tooltip card — must be positioned + pointer-events-auto to receive clicks */}
-      <AnimatePresence mode="wait">
+      <div style={cardStyle} className="pointer-events-auto">
         <motion.div
           key={step.id}
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: reduced ? 0 : 0.2 }}
-          style={tooltipStyle(rect, step.placement)}
-          className="pointer-events-auto z-[2] rounded-2xl border border-line bg-surface p-5 shadow-card"
+          className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-card"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -316,7 +327,7 @@ export function GuidedTour() {
                   }}
                   className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-1.5 text-xs font-medium text-bg"
                 >
-                  Contact me <ArrowRight className="h-3 w-3" />
+                  Contact Jai <ArrowRight className="h-3 w-3" />
                 </button>
               ) : (
                 <button
@@ -330,7 +341,8 @@ export function GuidedTour() {
             </div>
           </div>
         </motion.div>
-      </AnimatePresence>
+        {hasRoomForGuide && mascotVisible && <TourGuide step={step} side={guideSide(cardStyle)} />}
+      </div>
     </div>
   );
 

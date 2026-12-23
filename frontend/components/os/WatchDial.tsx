@@ -6,6 +6,9 @@ import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 const I = "rgb(var(--ink))";
 const ACCENT = "rgb(var(--accent))";
 
+/** Eight beats a second, like a real automatic movement, and far cheaper than redrawing every frame. */
+const BEAT_MS = 125;
+
 /** Twelve applied hour markers (cardinal ones longer/bolder). */
 const markers = Array.from({ length: 12 }, (_, i) => {
   const a = (i * 30 * Math.PI) / 180;
@@ -23,10 +26,10 @@ const markers = Array.from({ length: 12 }, (_, i) => {
 });
 
 /**
- * A mechanical-automatic watch dial. Hands are rotated imperatively via refs in
- * a requestAnimationFrame loop so the second hand *sweeps* smoothly (it ticks
- * once per second when reduced motion is preferred). Colors come from theme
- * tokens, so it adapts to light/dark and the chosen accent automatically.
+ * A mechanical-automatic watch dial. Hands are rotated imperatively via refs, so the
+ * component does not re-render; the second hand ticks once per second when reduced
+ * motion is preferred. Colors come from theme tokens, so it adapts to light/dark and
+ * the chosen accent automatically.
  */
 export function WatchDial({ className, brand = false }: { className?: string; brand?: boolean }) {
   const reduced = usePrefersReducedMotion();
@@ -35,9 +38,6 @@ export function WatchDial({ className, brand = false }: { className?: string; br
   const secRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    let raf = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
-
     function render() {
       const d = new Date();
       const s = d.getSeconds() + (reduced ? 0 : d.getMilliseconds() / 1000);
@@ -49,19 +49,8 @@ export function WatchDial({ className, brand = false }: { className?: string; br
     }
 
     render();
-    if (reduced) {
-      timer = setInterval(render, 1000);
-    } else {
-      const loop = () => {
-        render();
-        raf = requestAnimationFrame(loop);
-      };
-      raf = requestAnimationFrame(loop);
-    }
-    return () => {
-      cancelAnimationFrame(raf);
-      if (timer) clearInterval(timer);
-    };
+    const id = setInterval(render, reduced ? 1000 : BEAT_MS);
+    return () => clearInterval(id);
   }, [reduced]);
 
   return (

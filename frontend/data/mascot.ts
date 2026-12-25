@@ -8,10 +8,16 @@ interface MascotLine {
 /** Matches the lg breakpoint, where the desktop widgets the mascot stands beside appear. */
 export const MASCOT_MEDIA_QUERY = "(min-width: 1024px)";
 
+function getGreeting(date: Date): string {
+  if (date.getMonth() === 11) return "Happy holidays! Want a look around?";
+  if (date.getMonth() === 0) return "Happy new year! Want a look around?";
+  return "Hi, I'm Jai's assistant. Want a look around?";
+}
+
 /** The first line is the greeting; each click moves on to the next. */
 export const MASCOT_LINES: MascotLine[] = [
   {
-    text: "Hi, I'm Jai's assistant. Want a look around?",
+    text: getGreeting(new Date()),
     action: { label: "See projects", target: "projects" },
   },
   {

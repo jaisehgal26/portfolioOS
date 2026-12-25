@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { isHolidaySeason } from "@/lib/holiday-season";
 import type { Act } from "@/lib/mascot-acts";
 import { createRobot } from "@/lib/mascot-model";
 import { createPerformer, type PerformerInput } from "@/lib/mascot-performer";
@@ -95,7 +96,7 @@ export default function MascotCanvas(props: MascotCanvasProps) {
     }
 
     const { renderer, camera, scene } = stage;
-    const robot = createRobot();
+    const robot = createRobot(isHolidaySeason(new Date()));
     scene.add(robot.root);
 
     const readInput = (): PerformerInput => {

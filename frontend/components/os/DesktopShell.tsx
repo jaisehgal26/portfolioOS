@@ -2,6 +2,7 @@
 
 import { ToastViewport } from "@/components/ui/Toast";
 import { Desktop } from "./Desktop";
+import { Snowfall } from "./Snowfall";
 import { WindowManager } from "./WindowManager";
 import { TopBar } from "./TopBar";
 import { Dock } from "./Dock";
@@ -22,6 +23,7 @@ import { AmbienceSync } from "./AmbienceSync";
 export default function DesktopShell() {
   return (
     <>
+      <Snowfall />
       <Desktop />
       {/* Window layer sits below dock/top-bar; empty areas pass clicks through */}
       <div className="pointer-events-none absolute inset-0 z-20 [isolation:isolate]">

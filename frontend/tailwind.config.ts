@@ -101,6 +101,14 @@ const config: Config = {
           "0%, 60%, 100%": { transform: "translateY(0)", opacity: "0.4" },
           "30%": { transform: "translateY(-3px)", opacity: "1" },
         },
+        snowfall: {
+          from: { transform: "translate3d(0, -10px, 0)" },
+          to: { transform: "translate3d(var(--snow-drift), 100vh, 0)" },
+        },
+        "snow-bank": {
+          from: { transform: "translateY(100%)" },
+          to: { transform: "translateY(0)" },
+        },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -110,6 +118,8 @@ const config: Config = {
         "fade-in": "fade-in 0.6s ease forwards",
         "pulse-dot": "pulse-dot 1.6s ease-in-out infinite",
         "typing-dot": "typing-dot 1.2s ease-in-out infinite",
+        snowfall: "snowfall 20s linear infinite",
+        "snow-bank": "snow-bank 60s ease-out both",
       },
     },
   },

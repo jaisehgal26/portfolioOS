@@ -60,6 +60,7 @@ interface Persisted {
   /** Clock format: true = 12-hour (AM/PM), false = 24-hour. */
   hour12: boolean;
   mascotVisible: boolean;
+  snowEnabled: boolean;
 }
 
 interface OSState extends Persisted {
@@ -142,6 +143,7 @@ interface OSState extends Persisted {
   setBrightness: (v: number) => void;
   toggleDnd: () => void;
   toggleMascot: () => void;
+  toggleSnow: () => void;
   setHelpOpen: (open: boolean) => void;
   openContextMenu: (x: number, y: number) => void;
   closeContextMenu: () => void;
@@ -181,6 +183,7 @@ function persist(state: OSState) {
       dnd: state.dnd,
       hour12: state.hour12,
       mascotVisible: state.mascotVisible,
+      snowEnabled: state.snowEnabled,
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -247,6 +250,7 @@ export const useOSStore = create<OSState>((set, get) => ({
   dnd: false,
   hour12: true,
   mascotVisible: true,
+  snowEnabled: true,
 
   windows: [],
   focusedId: null,
@@ -483,6 +487,10 @@ export const useOSStore = create<OSState>((set, get) => ({
     set((s) => ({ mascotVisible: !s.mascotVisible }));
     persist(get());
   },
+  toggleSnow: () => {
+    set((s) => ({ snowEnabled: !s.snowEnabled }));
+    persist(get());
+  },
   setHelpOpen: (open) => set({ helpOpen: open }),
   openContextMenu: (x, y) => set({ contextMenu: { open: true, x, y } }),
   closeContextMenu: () => set((s) => ({ contextMenu: { ...s.contextMenu, open: false } })),
@@ -596,6 +604,7 @@ export const useOSStore = create<OSState>((set, get) => ({
         patch.dnd = Boolean(p.dnd);
         patch.hour12 = p.hour12 !== false;
         patch.mascotVisible = p.mascotVisible !== false;
+        patch.snowEnabled = p.snowEnabled !== false;
       }
     } catch {
       /* ignore malformed prefs */

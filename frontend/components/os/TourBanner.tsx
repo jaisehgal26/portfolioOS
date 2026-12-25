@@ -34,7 +34,8 @@ export function TourBanner() {
       initial={reduced ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : 0.8 }}
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-[35] flex justify-center px-4"
+      // At these widths a centred banner would cover the mascot's speech bubble.
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-[35] flex justify-center px-4 lg:max-[1359px]:justify-start lg:max-[1359px]:px-6"
     >
       <div className="pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-card backdrop-blur-xl">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent">

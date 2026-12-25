@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { BellOff, Check, Moon, Music2, Sun, SunDim, Volume2, VolumeX } from "lucide-react";
+import { BellOff, Check, Moon, Music2, Snowflake, Sun, SunDim, Volume2, VolumeX } from "lucide-react";
 import { useOSStore } from "@/store/os-store";
 import { getAmbienceTrack } from "@/data/ambience";
 import { WALLPAPERS, ACCENTS } from "@/data/system";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { isHolidaySeason } from "@/lib/holiday-season";
 import { cn } from "@/lib/utils";
 
 function Tile({
@@ -54,7 +55,10 @@ export function ControlCenter() {
   const setAccent = useOSStore((s) => s.setAccent);
   const ambienceTrack = useOSStore((s) => s.ambienceTrack);
   const openApp = useOSStore((s) => s.openApp);
+  const snowEnabled = useOSStore((s) => s.snowEnabled);
+  const toggleSnow = useOSStore((s) => s.toggleSnow);
   const reduced = usePrefersReducedMotion();
+  const canSnow = !reduced && isHolidaySeason(new Date());
 
   const playingLabel = getAmbienceTrack(ambienceTrack)?.label ?? "Off";
 
@@ -76,7 +80,7 @@ export function ControlCenter() {
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="glass-strong fixed right-2.5 top-12 z-[70] w-[min(20rem,calc(100vw-1.25rem))] space-y-3 rounded-3xl p-4 shadow-window"
           >
-            <div className="grid grid-cols-3 gap-2">
+            <div className={cn("grid gap-2", canSnow ? "grid-cols-4" : "grid-cols-3")}>
               <Tile
                 active={theme === "dark"}
                 onClick={toggleTheme}
@@ -95,6 +99,14 @@ export function ControlCenter() {
                 icon={soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
                 label="Sound"
               />
+              {canSnow && (
+                <Tile
+                  active={snowEnabled}
+                  onClick={toggleSnow}
+                  icon={<Snowflake className="h-5 w-5" />}
+                  label="Snow"
+                />
+              )}
             </div>
 
             <div className="rounded-2xl border border-line bg-surface p-3.5">

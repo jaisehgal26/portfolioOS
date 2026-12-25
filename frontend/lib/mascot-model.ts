@@ -12,6 +12,8 @@ const COLORS = {
   tongue: 0xf08a7c,
   mouth: 0x96302c,
   blush: 0xc9604f,
+  hatRed: 0xc4161c,
+  hatFluff: 0xffffff,
 };
 
 export type Vec3 = [number, number, number];
@@ -209,7 +211,42 @@ function createMouths(): Record<MouthShape, THREE.Object3D> {
   return { smile, open, smirk, oh, tongue: cheeky };
 }
 
-function createHead(accent: THREE.Material, cream: THREE.Material) {
+/** The floppy red part of the Santa hat: a cone bent along a curve so its tip hangs to one side. */
+function createHatCone(material: THREE.Material, tip: Vec3) {
+  const spine = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.08, 0.5, 0),
+    new THREE.Vector3(...tip),
+  );
+  const geometry = new THREE.ConeGeometry(0.43, 1, 32, 20, true);
+  geometry.rotateY(Math.PI); // Hides the seam at the back.
+  const position = geometry.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const along = THREE.MathUtils.clamp(position.getY(i) + 0.5, 0, 1);
+    const center = spine.getPoint(along);
+    const tangent = spine.getTangent(along);
+    const across = position.getX(i);
+    position.setXYZ(i, center.x + across * tangent.y, center.y - across * tangent.x, position.getZ(i));
+  }
+  geometry.computeVertexNormals();
+  return mesh(geometry, material);
+}
+
+/** The brim sits still on the head; the top goes where the antenna was, so it sways. */
+function createSantaHat() {
+  const fluff = clay(COLORS.hatFluff, 0.95);
+  const tip: Vec3 = [0.66, 0.1, 0];
+
+  const brim = mesh(new THREE.TorusGeometry(0.43, 0.1, 16, 40), fluff);
+  brim.position.y = 0.64;
+  brim.rotation.x = Math.PI / 2;
+
+  const top = new THREE.Group();
+  top.add(createHatCone(clay(COLORS.hatRed, 0.8), tip), ellipsoid(fluff, tip, [0.12, 0.12, 0.12]));
+  return { brim, top };
+}
+
+function createHead(accent: THREE.Material, cream: THREE.Material, hasSantaHat: boolean) {
   const head = new THREE.Group();
   const screen = clay(COLORS.screen, 0.22);
   const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
@@ -260,11 +297,17 @@ function createHead(accent: THREE.Material, cream: THREE.Material) {
 
   const antenna = new THREE.Group();
   antenna.position.set(0, 0.62, 0);
-  antenna.add(
-    ellipsoid(cream, [0, 0.02, 0], [0.15, 0.06, 0.15]),
-    limb(cream, [0, 0.02, 0], [0, 0.22, 0], 0.032),
-    diamond(accent, [0, 0.3, 0], 0.085, 0.07),
-  );
+  if (hasSantaHat) {
+    const hat = createSantaHat();
+    head.add(hat.brim);
+    antenna.add(hat.top);
+  } else {
+    antenna.add(
+      ellipsoid(cream, [0, 0.02, 0], [0.15, 0.06, 0.15]),
+      limb(cream, [0, 0.02, 0], [0, 0.22, 0], 0.032),
+      diamond(accent, [0, 0.3, 0], 0.085, 0.07),
+    );
+  }
 
   head.add(antenna);
   return { head, antenna, eyes, mouths };
@@ -361,7 +404,7 @@ export function showFace(robot: RobotRig, face: Face, isBlinking: boolean) {
   for (const [name, mouth] of Object.entries(robot.mouths)) mouth.visible = name === face.mouth;
 }
 
-export function createRobot(): RobotRig {
+export function createRobot(hasSantaHat: boolean): RobotRig {
   const accent = clay(0xffffff);
   const cream = clay(COLORS.cream);
   const joint = clay(COLORS.screen, 0.45);
@@ -385,7 +428,7 @@ export function createRobot(): RobotRig {
     root.add(limb(joint, [side * 0.21, 0.62, 0], [side * 0.23, 0.25, 0], 0.13), foot);
   }
 
-  const { head, ...face } = createHead(accent, cream);
+  const { head, ...face } = createHead(accent, cream, hasSantaHat);
   head.position.y = 2.18;
   body.add(head);
 

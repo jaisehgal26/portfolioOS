@@ -19,10 +19,8 @@ export function AmbienceSync() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const blocked = !soundEnabled || dnd;
-    ambience.setMuted(blocked);
-    if (!blocked) void ambience.setTrack(track);
-    else if (track === "off") void ambience.setTrack("off");
+    ambience.setMuted(!soundEnabled || dnd);
+    void ambience.setTrack(track);
   }, [hydrated, track, soundEnabled, dnd]);
 
   return null;

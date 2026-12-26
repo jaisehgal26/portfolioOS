@@ -1,75 +1,71 @@
 import type { AmbienceTrackId } from "@/data/ambience";
 
-type Cleanup = () => void;
+/**
+ * Each file repeats a little of its loop at both ends, so looping between these points stays
+ * seamless even though MP3 decoders pad the start and end differently.
+ */
+const LOOP_START = 0.3;
+const LOOP_END = 40.3;
+const LOOP_BLEND = 0.05;
 
-function getContext(): AudioContext | null {
+/** Fade speeds are time constants: a fade is about 95% done after three of them. */
+const FADE_IN = 0.6;
+const FADE_OUT = 0.25;
+const FADE_OUT_DONE_MS = 1500;
+const QUICK_FADE_OUT = 0.03;
+const QUICK_FADE_OUT_DONE_MS = 250;
+
+interface Playing {
+  source: AudioBufferSourceNode;
+  fade: GainNode;
+}
+
+function createContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const Ctor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  return new Ctor();
+  return Ctor ? new Ctor() : null;
 }
 
-function noiseBuffer(ctx: AudioContext, seconds = 3): AudioBuffer {
-  const len = Math.floor(ctx.sampleRate * seconds);
-  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-    const d = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+/**
+ * MP3 compression leaves both copies of the join slightly different, which can click. Fading the
+ * end of the loop into the audio just before its start makes the jump continuous.
+ */
+function smoothLoop(buffer: AudioBuffer) {
+  const start = Math.round(LOOP_START * buffer.sampleRate);
+  const end = Math.round(LOOP_END * buffer.sampleRate);
+  const length = Math.round(LOOP_BLEND * buffer.sampleRate);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const data = buffer.getChannelData(channel);
+    for (let i = 1; i <= length; i++) {
+      const mix = i / length;
+      const at = end - length + i - 1;
+      data[at] = data[at] * (1 - mix) + data[start - length + i - 1] * mix;
+    }
   }
-  return buf;
 }
 
-function connectLoop(
-  ctx: AudioContext,
-  dest: AudioNode,
-  build: (out: GainNode) => Cleanup,
-): Cleanup {
-  const bus = ctx.createGain();
-  bus.gain.value = 1;
-  bus.connect(dest);
-  return build(bus);
-}
-
-/** Continuous ambience — separate from short UI blips in sounds.ts */
+/** Continuous ambience from looped field recordings — separate from short UI blips in sounds.ts */
 class AmbienceEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private cleanups: Cleanup[] = [];
-  private timers: ReturnType<typeof setInterval>[] = [];
+  private playing: Playing | null = null;
+  private loading: AbortController | null = null;
   private track: AmbienceTrackId = "off";
   private volume = 0.38;
   private muted = false;
 
-  private ensureCtx(): AudioContext | null {
-    if (!this.ctx) {
-      this.ctx = getContext();
-      if (!this.ctx) return null;
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : this.volume;
-      this.master.connect(this.ctx.destination);
-    }
-    if (this.ctx.state === "suspended") void this.ctx.resume();
-    return this.ctx;
-  }
-
-  private clear() {
-    for (const t of this.timers) clearInterval(t);
-    this.timers = [];
-    for (const c of this.cleanups) c();
-    this.cleanups = [];
-  }
-
   setVolume(v: number) {
     this.volume = Math.min(1, Math.max(0, v));
-    if (this.master && !this.muted) this.master.gain.setTargetAtTime(this.volume, this.master.context.currentTime, 0.05);
+    if (!this.muted) this.fadeMaster(this.volume, 0.05);
   }
 
   setMuted(muted: boolean) {
+    if (muted === this.muted) return;
     this.muted = muted;
-    if (!this.master) return;
-    this.master.gain.setTargetAtTime(muted ? 0 : this.volume, this.master.context.currentTime, 0.08);
+    this.fadeMaster(muted ? 0 : this.volume, FADE_OUT);
+    if (!muted) void this.start();
   }
 
   getTrack(): AmbienceTrackId {
@@ -77,391 +73,86 @@ class AmbienceEngine {
   }
 
   async setTrack(track: AmbienceTrackId) {
+    if (track === this.track) return;
     this.track = track;
-    this.clear();
-    if (track === "off") return;
+    this.stop();
+    await this.start();
+  }
 
-    const ctx = this.ensureCtx();
-    if (!ctx || !this.master) return;
+  private fadeMaster(level: number, timeConstant: number) {
+    if (!this.ctx || !this.master) return;
+    this.master.gain.setTargetAtTime(level, this.ctx.currentTime, timeConstant);
+  }
 
-    const dest = this.master;
-    switch (track) {
-      case "rain":
-        this.cleanups.push(this.buildRain(ctx, dest));
-        break;
-      case "stream":
-        this.cleanups.push(this.buildStream(ctx, dest));
-        break;
-      case "night":
-        this.cleanups.push(this.buildNight(ctx, dest));
-        break;
-      case "fire":
-        this.cleanups.push(this.buildFire(ctx, dest));
-        break;
-      case "babble":
-        this.cleanups.push(this.buildBabble(ctx, dest));
-        break;
-      case "steam":
-        this.cleanups.push(this.buildSteam(ctx, dest));
-        break;
-      case "airplane":
-        this.cleanups.push(this.buildAirplane(ctx, dest));
-        break;
-      case "boat":
-        this.cleanups.push(this.buildBoat(ctx, dest));
-        break;
-      case "bus":
-        this.cleanups.push(this.buildBus(ctx, dest));
-        break;
-      case "train":
-        this.cleanups.push(this.buildTrain(ctx, dest));
-        break;
+  private ensureCtx() {
+    if (this.ctx) return;
+    const ctx = createContext();
+    if (!ctx) return;
+    this.ctx = ctx;
+    this.master = new GainNode(ctx, { gain: this.volume });
+    this.master.connect(ctx.destination);
+
+    // Browsers hold audio back until the first interaction, e.g. when a saved track restores on load.
+    const resume = () => {
+      if (ctx.state === "suspended") void ctx.resume();
+    };
+    resume();
+    window.addEventListener("click", resume, true);
+    window.addEventListener("keydown", resume, true);
+  }
+
+  private async start() {
+    if (this.playing || this.loading || this.muted || this.track === "off") return;
+    this.ensureCtx();
+    const { ctx, master } = this;
+    if (!ctx || !master) return;
+
+    const request = new AbortController();
+    this.loading = request;
+    try {
+      const response = await fetch(`/audio/ambience/${this.track}.mp3`, { signal: request.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (request.signal.aborted) return;
+      smoothLoop(buffer);
+      this.playing = this.play(ctx, master, buffer);
+    } catch (error) {
+      if (!request.signal.aborted) console.warn("Could not load ambience track", error);
+    } finally {
+      if (this.loading === request) this.loading = null;
     }
   }
 
-  private loopNoise(
-    ctx: AudioContext,
-    dest: AudioNode,
-    filter: (src: AudioBufferSourceNode) => AudioNode,
-    gain = 0.25,
-  ): Cleanup {
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(ctx);
-    src.loop = true;
-    const g = ctx.createGain();
-    g.gain.value = gain;
-    const chain = filter(src);
-    chain.connect(g).connect(dest);
-    src.start();
-    return () => {
-      try {
-        src.stop();
-      } catch {
-        /* already stopped */
-      }
-      chain.disconnect();
-      g.disconnect();
-    };
-  }
-
-  private buildRain(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const cleanup = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.value = 900;
-          src.connect(lp);
-          return lp;
-        },
-        0.22,
-      );
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.15;
-      lfoG.gain.value = 0.08;
-      lfo.connect(lfoG);
-      out.gain.value = 0.2;
-      lfo.start();
-      return () => {
-        lfo.stop();
-        lfo.disconnect();
-        lfoG.disconnect();
-        cleanup();
-      };
+  private play(ctx: AudioContext, master: GainNode, buffer: AudioBuffer): Playing {
+    const source = new AudioBufferSourceNode(ctx, {
+      buffer,
+      loop: true,
+      loopStart: LOOP_START,
+      loopEnd: LOOP_END,
     });
+    const fade = new GainNode(ctx, { gain: 0 });
+    source.connect(fade).connect(master);
+    fade.gain.setTargetAtTime(1, ctx.currentTime, FADE_IN);
+    source.start(0, LOOP_START);
+    return { source, fade };
   }
 
-  private buildStream(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const c = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const bp = ctx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.value = 600;
-          bp.Q.value = 0.6;
-          src.connect(bp);
-          return bp;
-        },
-        0.28,
-      );
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.type = "sine";
-      lfo.frequency.value = 0.25;
-      lfoG.gain.value = 0.06;
-      lfo.connect(lfoG).connect(out.gain);
-      lfo.start();
-      return () => {
-        lfo.stop();
-        c();
-      };
-    });
-  }
+  private stop() {
+    this.loading?.abort();
+    this.loading = null;
+    if (!this.playing || !this.ctx) return;
+    const { source, fade } = this.playing;
+    this.playing = null;
 
-  private buildNight(ctx: AudioContext, dest: AudioNode): Cleanup {
-    const cleanups: Cleanup[] = [];
-    cleanups.push(
-      connectLoop(ctx, dest, (out) => {
-        const hum = ctx.createOscillator();
-        hum.type = "sine";
-        hum.frequency.value = 55;
-        const g = ctx.createGain();
-        g.gain.value = 0.04;
-        hum.connect(g).connect(out);
-        hum.start();
-        return () => {
-          hum.stop();
-          hum.disconnect();
-          g.disconnect();
-        };
-      }),
-    );
-
-    const chirp = () => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.value = 4200 + Math.random() * 800;
-      g.gain.value = 0;
-      g.gain.setValueAtTime(0, ctx.currentTime);
-      g.gain.linearRampToValueAtTime(0.012, ctx.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
-      o.connect(g).connect(dest);
-      o.start();
-      o.stop(ctx.currentTime + 0.15);
-    };
-
-    const id = setInterval(chirp, 380 + Math.random() * 400);
-    this.timers.push(id);
-    return () => {
-      clearInterval(id);
-      for (const c of cleanups) c();
-    };
-  }
-
-  private buildFire(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const base = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.value = 1200;
-          src.connect(lp);
-          return lp;
-        },
-        0.12,
-      );
-      const crackle = () => {
-        const g = ctx.createGain();
-        g.gain.value = 0;
-        g.gain.setValueAtTime(0, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(0.04 + Math.random() * 0.05, ctx.currentTime + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08 + Math.random() * 0.1);
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuffer(ctx, 0.05);
-        const hp = ctx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 2000;
-        src.connect(hp).connect(g).connect(out);
-        src.start();
-        src.stop(ctx.currentTime + 0.2);
-      };
-      const id = setInterval(crackle, 90 + Math.random() * 180);
-      this.timers.push(id);
-      return () => {
-        clearInterval(id);
-        base();
-      };
-    });
-  }
-
-  private buildBabble(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const parts: Cleanup[] = [];
-      for (const freq of [900, 1400, 2200]) {
-        parts.push(
-          this.loopNoise(
-            ctx,
-            out,
-            (src) => {
-              const bp = ctx.createBiquadFilter();
-              bp.type = "bandpass";
-              bp.frequency.value = freq;
-              bp.Q.value = 2;
-              src.connect(bp);
-              return bp;
-            },
-            0.08,
-          ),
-        );
-      }
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 1.2;
-      const lfoG = ctx.createGain();
-      lfoG.gain.value = 0.04;
-      lfo.connect(lfoG).connect(out.gain);
-      lfo.start();
-      return () => {
-        lfo.stop();
-        for (const p of parts) p();
-      };
-    });
-  }
-
-  private buildSteam(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return this.loopNoise(
-      ctx,
-      dest,
-      (src) => {
-        const hp = ctx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 2800;
-        const lp = ctx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.value = 9000;
-        src.connect(hp).connect(lp);
-        return lp;
+    // While muted, drop the old track quickly so an unmute does not catch its tail.
+    fade.gain.setTargetAtTime(0, this.ctx.currentTime, this.muted ? QUICK_FADE_OUT : FADE_OUT);
+    setTimeout(
+      () => {
+        source.stop();
+        fade.disconnect();
       },
-      0.14,
+      this.muted ? QUICK_FADE_OUT_DONE_MS : FADE_OUT_DONE_MS,
     );
-  }
-
-  private buildAirplane(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const hum = ctx.createOscillator();
-      hum.type = "sawtooth";
-      hum.frequency.value = 95;
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 200;
-      const g = ctx.createGain();
-      g.gain.value = 0.06;
-      const vib = ctx.createOscillator();
-      vib.frequency.value = 0.3;
-      const vibG = ctx.createGain();
-      vibG.gain.value = 4;
-      vib.connect(vibG).connect(hum.frequency);
-      hum.connect(lp).connect(g).connect(out);
-      const rumble = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const f = ctx.createBiquadFilter();
-          f.type = "lowpass";
-          f.frequency.value = 150;
-          src.connect(f);
-          return f;
-        },
-        0.05,
-      );
-      hum.start();
-      vib.start();
-      return () => {
-        hum.stop();
-        vib.stop();
-        rumble();
-      };
-    });
-  }
-
-  private buildBoat(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const engine = ctx.createOscillator();
-      engine.type = "triangle";
-      engine.frequency.value = 62;
-      const eg = ctx.createGain();
-      eg.gain.value = 0.07;
-      const wave = ctx.createOscillator();
-      wave.frequency.value = 0.18;
-      const waveG = ctx.createGain();
-      waveG.gain.value = 0.03;
-      wave.connect(waveG).connect(out.gain);
-      engine.connect(eg).connect(out);
-      engine.start();
-      wave.start();
-      return () => {
-        engine.stop();
-        wave.stop();
-      };
-    });
-  }
-
-  private buildBus(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const idle = ctx.createOscillator();
-      idle.type = "sawtooth";
-      idle.frequency.value = 105;
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 280;
-      const g = ctx.createGain();
-      g.gain.value = 0.055;
-      idle.connect(lp).connect(g).connect(out);
-      const shake = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const f = ctx.createBiquadFilter();
-          f.type = "bandpass";
-          f.frequency.value = 180;
-          f.Q.value = 1;
-          src.connect(f);
-          return f;
-        },
-        0.03,
-      );
-      idle.start();
-      return () => {
-        idle.stop();
-        shake();
-      };
-    });
-  }
-
-  private buildTrain(ctx: AudioContext, dest: AudioNode): Cleanup {
-    return connectLoop(ctx, dest, (out) => {
-      const rumble = this.loopNoise(
-        ctx,
-        out,
-        (src) => {
-          const lp = ctx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.value = 400;
-          src.connect(lp);
-          return lp;
-        },
-        0.1,
-      );
-      const clack = () => {
-        const g = ctx.createGain();
-        g.gain.value = 0;
-        g.gain.setValueAtTime(0, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
-        const o = ctx.createOscillator();
-        o.type = "square";
-        o.frequency.value = 180 + Math.random() * 40;
-        const lp = ctx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.value = 500;
-        o.connect(lp).connect(g).connect(out);
-        o.start();
-        o.stop(ctx.currentTime + 0.08);
-      };
-      const id = setInterval(clack, 420);
-      this.timers.push(id);
-      return () => {
-        clearInterval(id);
-        rumble();
-      };
-    });
   }
 }
 

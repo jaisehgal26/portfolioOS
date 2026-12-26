@@ -83,7 +83,19 @@ export function MusicApp() {
           {current?.label ?? "Music"}
         </h1>
         <p className="mt-1 text-sm text-muted">{status}</p>
-        {current && <p className="mt-0.5 text-xs text-faint">{current.summary}</p>}
+        {current && (
+          <p className="mt-0.5 text-xs text-faint">
+            {current.summary} · Recorded by{" "}
+            <a
+              href={`https://archive.org/details/${current.archiveId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-muted"
+            >
+              {current.credit}
+            </a>
+          </p>
+        )}
       </header>
 
       <div className="mx-auto mb-8 max-w-xs rounded-2xl border border-line bg-surface-2/50 px-6 py-5">

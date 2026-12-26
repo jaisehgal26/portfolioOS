@@ -19,6 +19,22 @@ export interface ChangelogEntry {
 /** Newest first — append new ships at the top. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "ambient-sounds-rework",
+    date: "2026-12-27",
+    version: "1.16.1",
+    title: "Music — real ambient recordings",
+    tags: ["polish", "fix"],
+    summary: "All ten ambience tracks are now real field recordings instead of synthesized noise.",
+    body: [
+      "Public domain recordings of rain, water, crickets, fire and travel, credited in the Music app.",
+      "Each one is a seamless 40-second loop of about 0.4 MB, loaded only when you play it.",
+      "Playing, stopping and switching tracks fades smoothly, and so does muting or turning on Focus.",
+      "All tracks play at a similar loudness.",
+    ],
+    why: "The old tracks sounded like raw noise. Focus ambience should be easy to leave on.",
+    relatedApp: "music",
+  },
+  {
     id: "feature-expansion",
     date: "2026-08-29",
     version: "1.16.0",
